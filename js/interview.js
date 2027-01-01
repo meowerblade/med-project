@@ -1,4 +1,5 @@
 // Understands typed questions and picks the patient's answer. No AI and no network: every answer comes from the case file.
+import { makeRecord } from './record.js';
 const SHORT = [[/\bcan't\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/n't\b/g, ' not'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/'d\b/g, ' would'], [/\bi'm\b/g, 'i am'], [/\b(it|that|what|where|who|how|when|there|he|she)'s\b/g, '$1 is'], [/\blet's\b/g, 'let us'],
   [/\b(dont|didnt|doesnt|havent|hasnt|isnt|wasnt|cant)\b/g, w => w.slice(0, -1).replace(/n$/, '') + ' not'], [/\bim\b/g, 'i am'], [/\b(whats|hows|wheres)\b/g, w => w.slice(0, -1) + ' is'], [/\bur\b/g, 'your'], [/\bu\b/g, 'you'], [/\br\b/g, 'are'], [/\bpls\b/g, 'please'], [/\bhx\b/g, 'history'], [/\bcannot\b/g, 'can not'], [/\bdr\.?\b/g, 'dr']];
 export const tidy = s => {
@@ -25,7 +26,9 @@ const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')}, or 
 
 export function makeInterview(kase, saved) {
   // Plain data, so it can be stored and restored.
-  const s = saved || { log: [], times: {}, covered: [], jargon: [], missed: [], last: '', seconds: 0 };
+  const s = saved || { log: [], times: {}, covered: [], jargon: [], missed: [], last: '', seconds: 0, notes: [] };
+  s.notes ||= [];
+  const rec = makeRecord(kase, tidy), hear = (topics, text, say, free) => rec.hear(s.notes, s.log.length, topics.map(k => k.id), spell(tidy(text)), say, free); // the History Log
   const cover = t => { for (const id of t.covers || [t.id]) if (!s.covered.includes(id)) s.covered.push(id); };
 
   // Which topics a question asks about, in the order they come up in it.
@@ -50,7 +53,7 @@ export function makeInterview(kase, saved) {
     s.last = topics.findLast(k => k.group)?.group || s.last;
     const t = tidy(text), hard = Object.keys(kase.jargon).find(w => new RegExp(`\\b${w}\\b`).test(t));
     if (hard && !topics.length && !s.jargon.some(j => j[0] === hard)) s.jargon.push([hard, kase.jargon[hard]]);
-    s.log.push([text.trim(), a.say]);
+    s.log.push([text.trim(), a.say]); hear(topics, text, a.say, true);
     return { ...a, gesture: topics.find(k => k.gesture)?.gesture };
   }
 
@@ -76,12 +79,12 @@ export function makeInterview(kase, saved) {
         s.last = topics.findLast(k => k.group)?.group || s.last;
       }
     }
-    s.log.push([text.trim(), say]);
+    s.log.push([text.trim(), say]); hear(topics, text, say, false);
     return { say, mood, gesture, topics: topics.map(k => k.id) };
   }
   function result() {
     const all = kase.marks.flatMap(m => m.items), got = i => s.covered.includes(i.id), keys = all.filter(i => i.key);
     return { got, keys: keys.length, keysGot: keys.filter(got).length, all: all.length, allGot: all.filter(got).length, missedKeys: keys.filter(i => !got(i)) };
   }
-  return { state: s, ask, record, match, result };
+  return { state: s, ask, record, match, result, rec };
 }
