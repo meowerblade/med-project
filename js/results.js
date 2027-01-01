@@ -1,6 +1,6 @@
 // The ranked differential diagnosis with its confirmation, then the score and what to learn from it.
 import { DIAGNOSES, recognize, nameOf } from './diagnoses.js';
-import { MAX, IMPORTANCE, scoreInfo, scoreDiagnosis, answerTo } from './score.js';
+import { MAX, GROUPS, scoreInfo, scoreDiagnosis, answerTo } from './score.js';
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const add = (parent, ...kids) => { parent.append(...kids); return parent; };
@@ -62,8 +62,7 @@ const VERDICT = {
 
 export function results(kase, iv, picks, again) {
   const s = iv.state, { dx, lesson } = kase, info = scoreInfo(kase, s.notes), d = scoreDiagnosis(kase, picks), m = el('main');
-  const levels = Object.keys(IMPORTANCE), got = info.list.filter(i => i.got), missed = info.list.filter(i => !i.got).sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level)), pts = i => `${i.points.toFixed(1)} points`;
-  const one = n => +n.toFixed(1), bar = (name, n, max) => { const b = el('progress'); b.max = max; b.value = n; b.setAttribute('aria-label', name); return add(el('div', '', 'bar'), el('span', name), b, el('strong', `${one(n)}/${one(max)}`)); };
+  const one = n => +n.toFixed(1), pts = i => `${one(i.points)} point${one(i.points) === 1 ? '' : 's'}`, pick = (group, got) => info.list.filter(i => i.group === group && i.got === got), bar = (name, n, max) => { const b = el('progress'); b.max = max; b.value = n; b.setAttribute('aria-label', name); return add(el('div', '', 'bar'), el('span', name), b, el('strong', `${one(n)}/${one(max)}`)); };
   const n = s.log.length, min = Math.floor(s.seconds / 60);
 
   add(m, el('p', 'Consultation ended'), el('h1', `Overall score: ${info.points + d.points}/100`), bar('Clinical Information Extraction', info.points, MAX.info), bar('Differential Diagnosis', d.points, MAX.dx),
@@ -80,15 +79,13 @@ export function results(kase, iv, picks, again) {
   const others = el('dl', '', 'versus'); for (const [id, credit, , less, tell] of dx.others) if (credit >= 0.8 || d.picks.some(p => p.id === id)) add(others, el('dt', nameOf(id)), el('dd', less), add(el('dd'), el('em', 'What tells them apart: '), tell));
   add(m, el('h2', 'Why the alternatives are less likely'), others);
 
-  // ---------- the information ----------
-  add(m, el('h2', 'Your history, section by section'), el('p', 'Each section is worth what it matters in this case.'), ...info.sections.map(s => bar(s.title, s.points, s.max)));
-  if (info.unused.length) m.append(el('p', `Not scored in this case: ${info.unused.map(s => s.title).join(', ')}.`));
-  const teach = el('ul'); for (const i of missed.filter(i => i.level !== 'low')) teach.append(add(mark('✗', `${i.label} (${pts(i)})`, 'key'), el('small', `${IMPORTANCE[i.level].name} · ${i.section}`), el('small', `You could have asked: “${i.question}”`), el('small', `The patient would have said: “${answerTo(kase, i.question)}”`), el('small', `Why it matters: ${i.why}`)));
-  add(m, el('h2', 'Important information you missed'), teach.childElementCount ? teach : el('p', 'Nothing. You found every important point.'));
-  const minor = el('ul'); for (const i of missed.filter(i => i.level === 'low')) minor.append(add(mark('–', `${i.label} (${pts(i)})`, 'no'), el('small', `${i.section}. You could have asked: “${i.question}”`)));
-  if (minor.childElementCount) m.append(fold(`Low-priority points you missed (${minor.childElementCount})`, minor));
-  const found = el('div', '', 'cols'); for (const s of info.sections) { const mine = got.filter(i => i.section === s.title), u = el('ul'); for (const i of mine) u.append(mark('✓', `${i.label} (${pts(i)})`, 'got')); if (mine.length) found.append(add(el('section'), el('h3', s.title), u)); }
-  add(m, el('h2', 'Information you obtained'), got.length ? found : el('p', 'You did not obtain any of the scored information.'));
+  // ---------- the information, the clues that matter most first ----------
+  const had = group => { const l = pick(group, true), u = el('ul'); for (const i of l) u.append(mark('✓', `${i.label} (${pts(i)})`, 'got')); return l.length ? u : el('p', 'None.'); };
+  const teach = group => { const u = el('ul'); for (const i of pick(group, false)) u.append(add(mark('✗', `${i.label} (${pts(i)})`, 'key'), el('small', `Why it matters: ${i.why}`), ...(i.versus.length ? [el('small', `Helps to tell it apart from: ${i.versus.map(nameOf).join(', ')}`)] : []), el('small', `You could have asked: “${i.question}”`), el('small', `The patient would have said: “${answerTo(kase, i.question)}”`))); return u; };
+  add(m, el('h2', 'The information you collected'), el('p', 'Points go to what helps to reach this diagnosis or to rule out another one. Other questions earn nothing and cost nothing.'), ...info.groups.map(g => bar(g.title, g.points, g.max)));
+  const lost = teach('essential');
+  add(m, el('h2', 'Essential clues you found'), had('essential'), el('h2', 'Essential clues you missed'), lost.childElementCount ? lost : el('p', 'None. You found every one.'));
+  for (const g of info.groups.filter(g => g.id !== 'essential')) { const u = teach(g.id), k = u.childElementCount; add(m, el('h2', `${g.title} you found`), had(g.id)); if (k) m.append(fold(`${g.title} you missed (${k})`, u)); }
 
   // ---------- feedback without points ----------
   if (s.jargon.length) { const u = el('ul'); for (const [w, plain] of s.jargon) u.append(el('li', `"${w}": say "${plain}" instead`)); add(m, el('h2', 'Words the patient did not understand'), u); }
@@ -98,7 +95,7 @@ export function results(kase, iv, picks, again) {
     const u = el('ul'); for (const i of items) { const yes = s.covered.includes(i.id); u.append(add(mark(yes ? '✓' : '–', `${yes ? '' : 'Not done: '}${i.label}`, yes ? 'got' : 'no'), ...(!yes && i.why ? [el('small', i.why)] : []))); }
     cols.append(add(el('section'), el('h3', part.title), u));
   }
-  if (cols.childElementCount) add(m, el('h2', 'Manner'), el('p', 'Good practice, but not part of the score.'), cols);
+  if (cols.childElementCount) m.append(fold('Your manner (good practice, not scored)', cols));
   if (s.missed.length) {
     const u = el('ul'), b = el('button', 'Copy these questions', 'alt'); for (const q of s.missed) u.append(el('li', q));
     b.onclick = async () => { try { await navigator.clipboard.writeText(s.missed.join('\n')); b.textContent = 'Copied'; } catch { b.textContent = 'Select the list and copy it'; } };

@@ -3,39 +3,35 @@
 //
 // A case needs
 //   marks    the lines of the mark sheet: id, label, why. Those with manner: true are feedback without points.
-//   rubric   { section: { finding id: [importance, a question that brings it out, History Log entries that prove he said it, label, why] } }
-//            section     an id from the History Log's form in js/record.js: pc, hpi, assoc, pmh, psh, drugs, allergy,
-//                        family, social, func, ros, obs, vaccines. Leave out a section that does not matter in this case.
-//            importance  a key of IMPORTANCE, or ['essential', 8] to give one finding its own weight
+//   rubric   { essential, supporting, negative }, each { finding id: [points, question, proof, versus, label, why] }
+//            What to score is decided by the illness, not by a list of history headings. Leave out whatever does not help
+//            to reach this diagnosis or to rule out another one: it then earns nothing and costs nothing.
+//            points      how much it helps in this case. They are scaled to add up to 60.
+//            question    a question that brings it out
+//            proof       History Log entries, any one of which shows that he said it. Pay for each entry in one place only.
+//            versus      the diagnoses it helps to tell apart from the right one; each needs a line in dx.others
 //            label, why  may be left out when a mark has the same id
-//            All weights are scaled so that the case adds up to 60. Pay for one piece of information in one place only.
 //   dx       correct   the diagnosis            accept   ids that are just as right
 //            why, support (mark ids)            enough   how many good alternatives earn full points (3)
 //            others    [id, credit 0 to 1, likelihood (1 is most likely), why it is less likely, what tells them apart]
 import { makeInterview } from './interview.js';
-import { SECTIONS } from './record.js';
 import { recognize, nameOf } from './diagnoses.js';
 
 export const MAX = { info: 60, first: 25, others: 10, order: 5, dx: 40 };
 
-export const IMPORTANCE = {
-  essential: { weight: 5, name: 'Essential' }, // points to the diagnosis, or changes what is safe to do
-  important: { weight: 3, name: 'Important' }, // strengthens or weakens the differential
-  background: { weight: 2, name: 'Background' }, // history, medicines and risks that affect the assessment
-  low: { weight: 1, name: 'Low priority' },
-};
+export const GROUPS = { essential: 'Essential diagnostic clues', supporting: 'Supporting information', negative: 'Relevant negative findings' };
 
 // What was found out. It reads the History Log, which holds only what the patient really said, each thing once.
 export function scoreInfo(kase, notes) {
   const marks = kase.marks.flatMap(m => m.items), said = new Set(notes.filter(n => !n.unclear).map(n => n.label));
-  const list = SECTIONS.flatMap(s => Object.entries(kase.rubric[s.id] || {}).map(([id, [importance, question, proof, label, why]]) => {
-    const [level, weight] = [importance].flat(), mark = marks.find(m => m.id === id);
-    return { id, section: s.title, level, weight: weight ?? IMPORTANCE[level].weight, question, label: label || mark?.label, why: why || mark?.why, got: proof.some(p => said.has(p)) };
+  const list = Object.keys(GROUPS).flatMap(group => Object.entries(kase.rubric[group] || {}).map(([id, [weight, question, proof, versus = [], label, why]]) => {
+    const mark = marks.find(m => m.id === id);
+    return { id, group, weight, question, versus, label: label || mark?.label, why: why || mark?.why, got: proof.some(p => said.has(p)) };
   }));
   const total = list.reduce((n, i) => n + i.weight, 0), sum = l => l.reduce((n, i) => n + i.points, 0);
   for (const i of list) i.points = i.weight / total * MAX.info;
-  const sections = SECTIONS.map(s => { const mine = list.filter(i => i.section === s.title); return { ...s, points: sum(mine.filter(i => i.got)), max: sum(mine) }; });
-  return { list, sections: sections.filter(s => s.max), unused: sections.filter(s => !s.max), points: Math.round(sum(list.filter(i => i.got))) };
+  const groups = Object.entries(GROUPS).map(([id, title]) => { const mine = list.filter(i => i.group === id); return { id, title, points: sum(mine.filter(i => i.got)), max: sum(mine) }; }).filter(g => g.max);
+  return { list, groups, points: Math.round(sum(list.filter(i => i.got))) };
 }
 
 // What the patient says to a question, from the case itself, so the feedback cannot drift away from the game.
