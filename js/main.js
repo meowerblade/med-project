@@ -3,6 +3,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ROOM, HINGE, DOOR_OPEN, setDoorAngle, buildRoom } from './room.js';
 import { makeControls } from './controls.js';
 import { makeHands } from './hands.js';
+import { makePatient } from './patient.js';
+import { makeVisit } from './visit.js';
+import * as CASE from './cases/chest-pain.js';
+import * as BROOKS from './patients/brooks.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('view');
@@ -38,12 +42,17 @@ ctl.pitch = -0.17; ctl.yaw = 0.12;
 // Only the desk chair moves, so shadows are redrawn only when it does.
 renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 
+let lean = 0; // 0 looking round the room, 1 talking to the patient
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight, false);
+  setLens();
+}
+function setLens() {
   camera.aspect = innerWidth / innerHeight;
   // Keep a wide sideways view on narrow screens without a fisheye look.
-  camera.fov = Math.min(88, Math.max(66, 2 * Math.atan(Math.tan(0.7) / camera.aspect) * 180 / Math.PI));
+  const wide = Math.min(88, Math.max(66, 2 * Math.atan(Math.tan(0.7) / camera.aspect) * 180 / Math.PI));
+  camera.fov = wide + (46 - wide) * lean; // lean in while talking
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
@@ -59,6 +68,15 @@ addEventListener('keydown', e => {
 });
 const was0 = { x: 0, z: 0 };
 
+// ---------- the patient, in the guest chair ----------
+let patient = null;
+const SEAT = { x: -1.5, z: 1.55, ry: Math.PI };
+{ // an unseen shape to point at
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.4, 0.6), new THREE.MeshBasicMaterial({ visible: false }));
+  g.userData = { id: 'patient', name: CASE.sheet.short }; m.position.set(SEAT.x, 0.75, SEAT.z - 0.1); g.add(m); scene.add(g); g.updateMatrixWorld(true); items.push(g);
+}
+const visit = makeVisit(CASE, ctl, canvas, () => patient);
+
 const ray = new THREE.Raycaster(), mid = new THREE.Vector2(); ray.far = 2.6;
 let spot = new THREE.Vector3(), shown = '', tick = 0, target = '';
 // Looking out through the open doorway, with nothing beyond it close enough to point at.
@@ -73,14 +91,14 @@ function point() {
   const n = hit?.name || '', c = ctl.chair;
   if (n !== shown) { shown = n; $('name').textContent = n; $('name').hidden = !n; }
   const near = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < 1 || hit?.id === 'desk-chair';
-  target = hit?.id === 'door' || first?.point.z > ROOM.z || (!first && throughDoorway()) ? /* the leaf, or through the doorway */ 'door' : hit?.id === 'curtains' || hit?.id === 'window' ? 'curtains' : 'chair';
-  const act = target === 'door' ? (door.open ? 'Close door' : 'Open door') : target === 'curtains' ? (drape.shut ? 'Open curtains' : 'Close curtains')
+  target = hit?.id === 'patient' ? 'patient' : hit?.id === 'door' || first?.point.z > ROOM.z || (!first && throughDoorway()) ? /* the leaf, or through the doorway */ 'door' : hit?.id === 'curtains' || hit?.id === 'window' ? 'curtains' : 'chair';
+  const act = target === 'patient' ? 'Talk' : target === 'door' ? (door.open ? 'Close door' : 'Open door') : target === 'curtains' ? (drape.shut ? 'Open curtains' : 'Close curtains')
     : ctl.seated ? 'Stand up' : near ? 'Sit down' : '', label = act && act + (coarse ? '' : ' (E)');
   if ($('act').textContent !== label) { $('act').textContent = label; $('act').hidden = !label; }
 }
 
 const coarse = matchMedia('(pointer: coarse)').matches;
-if (coarse) $('how').textContent = 'Slide your left thumb to walk and your right thumb to look around. Point the dot at the door, curtains or desk chair and tap the button to use them.';
+if (coarse) $('how').textContent = 'Type your questions and tap Ask. To look around, tap the room: your left thumb walks and your right thumb looks. Point the dot at the chair, door, curtains or patient and tap the button to use them.';
 // Where a point in the room appears on screen, for the hand to reach to.
 const onScreen = v => { const d = v.distanceTo(camera.position), ahead = v.clone().applyMatrix4(camera.matrixWorldInverse).z < -0.05; v.project(camera); return ahead ? { x: v.x, y: v.y, d } : { x: 0.2, y: -0.2, d }; };
 const handle = () => onScreen(doorLeaf.localToWorld(new THREE.Vector3(-0.865, 1.02, doorLeaf.worldToLocal(camera.position.clone()).z > 0 ? 0.07 : -0.07)));
@@ -93,6 +111,7 @@ const act = () => {
   if (!ctl.on) return;
   point();
   if ($('act').hidden) return;
+  if (target === 'patient') return visit.talk();
   if (target === 'door') { door.open = !door.open; door.stuck = 0; } else if (target === 'curtains') drape.shut = !drape.shut; else ctl.sitOrStand();
   if (hands) { if (target === 'chair') hands.play('push'); else { hands.play('use', target === 'door' ? handle : hem()); hold = hands.visible ? 0.28 : 0; } }
   point(); canvas.focus();
@@ -143,16 +162,20 @@ if (coarse) $('hang').textContent = 'Hang eye chart here';
 addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey) hangHere(); });
 
 function enter() {
+  visit.begin();
   ctl.on = true; ctl.touch = coarse;
   $('start').hidden = true; $('dot').hidden = false; $('hang').hidden = false; $('stick').hidden = !coarse;
-  if (!coarse) { say('W A S D to walk, mouse to look, E to use things, 2 to 6 to pose your hands, 1 to lower them', 9000); }
   canvas.focus();
 }
-$('go').onclick = () => { enter(); ctl.lock(); };
+$('go').onclick = () => { // the visit begins in the desk chair, facing the patient
+  Object.assign(ctl.chair, { x: -1.12, z: -0.05 }); ctl.seated = true; camera.position.set(ctl.chair.x, 1.2, ctl.chair.z);
+  ctl.yaw = ctl.chair.yaw = Math.PI - 0.2; ctl.pitch = -0.07; enter(); visit.talk();
+};
 
 // Keep your place in the room if the page updates while it is open.
 const hot = window.claude?.hot;
 const restore = d => {
+  visit.restore(d?.visit);
   if (d?.on) {
     if (d.door) { door.open = true; door.angle = DOOR_OPEN; doorLeaf.rotation.y = DOOR_OPEN; setDoorAngle(DOOR_OPEN); }
     if (d.drape) { drape.shut = true; drape.k = 1; drawDrape(); }
@@ -161,7 +184,7 @@ const restore = d => {
     if (ctl.seated) camera.position.set(ctl.chair.x, 1.2, ctl.chair.z); else if (ctl.free(d.x, d.z)) camera.position.set(d.x, ctl.STAND, d.z);
     ctl.yaw = d.yaw; ctl.pitch = d.pitch; enter(); }
 };
-hot?.snapshot?.(() => ({ on: ctl.on, x: camera.position.x, z: camera.position.z, yaw: ctl.yaw, pitch: ctl.pitch, seated: ctl.seated, chair: { ...ctl.chair }, door: door.open, drape: drape.shut }));
+hot?.snapshot?.(() => ({ on: ctl.on, x: camera.position.x, z: camera.position.z, yaw: ctl.yaw, pitch: ctl.pitch, seated: ctl.seated, chair: { ...ctl.chair }, door: door.open, drape: drape.shut, visit: visit.save() }));
 hot?.ready ? hot.ready(restore) : restore(hot?.data);
 
 let was = '';
@@ -179,6 +202,9 @@ renderer.setAnimationLoop(now => {
   ctl.update(dt);
   moveThings(dt);
   placeChair();
+  if (patient) { patient.update(dt, camera.position); visit.update(dt); }
+  const close = +(visit.talking && ctl.on);
+  if (Math.abs(close - lean) > 0.001) { lean += (close - lean) * (1 - Math.exp(-4 * dt)); if (Math.abs(close - lean) < 0.002) lean = close; setLens(); }
   renderer.render(scene, camera);
   if (hands && ctl.on) {
     const p = camera.position, speed = Math.min(2, Math.hypot(p.x - was0.x, p.z - was0.z) / dt);
@@ -187,5 +213,7 @@ renderer.setAnimationLoop(now => {
   was0.x = camera.position.x; was0.z = camera.position.z;
   if (ctl.on && ++tick % 6 === 0) point();
 });
-$('go').disabled = false; $('go').textContent = 'Walk in';
-if (location.hostname === 'localhost') window.game = { frame: () => { renderer.render(scene, camera); hands.render(renderer, camera.aspect); }, camera, ctl, renderer, door, drape, moveThings };
+const ready = () => { $('go').disabled = false; $('go').textContent = 'Start the visit'; };
+makePatient(scene, BROOKS, SEAT).then(p => { patient = p; p.update(0.03, camera.position); renderer.shadowMap.needsUpdate = true; ready(); })
+  .catch(e => { console.warn('The patient did not load', e); $('go').textContent = 'The patient could not load. Reload to try again.'; });
+if (location.hostname === 'localhost') window.game = { visit, get patient() { return patient; }, frame: () => { renderer.render(scene, camera); hands.render(renderer, camera.aspect); }, camera, ctl, renderer, door, drape, moveThings };
