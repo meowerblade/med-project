@@ -33,6 +33,7 @@ export function makeControls(camera, canvas, stick) {
     if (s.touch || !s.lockable || !canvas.requestPointerLock) return;
     try { canvas.requestPointerLock()?.catch?.(() => { s.lockable = false; }); } catch { s.lockable = false; }
   };
+  s.release = () => { held.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock(); };
   const endWalk = () => { walk = null; mx = my = 0; knob.style.transform = ''; stick.style.cssText = ''; };
 
   addEventListener('keydown', e => { if (s.on && KEYS[e.code] && !e.ctrlKey && !e.metaKey) { held.add(e.code); e.preventDefault(); } });

@@ -1,57 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Exam room</title>
-<meta name="claude:search" content="A first-person 3D doctor's exam room that runs in the browser. Walk around, open the door and curtains, sit in the desk chair, pose the doctor's hands and choose where the eye chart hangs. Works with mouse and keyboard or touch.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<title>GP clinic exam room</title>
+<meta name="claude:search" content="A first-person 3D medical game set in a GP clinic room. You read a patient sheet, sit across the desk from a patient with chest discomfort and take a history by typing questions in your own words. The patient answers, talks and gestures, and a mark sheet at the end shows what was asked and missed. You can also walk around the exam room. An OSCE-style history taking simulator with a virtual patient, built with Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&display=swap">
 <style>
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #33251b; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
-  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
-  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 10px; background: #2f6f86; color: #fff; cursor: pointer; }
-  button:hover { background: #3a849f; }
-  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  button:disabled { opacity: .6; cursor: wait; }
-  #start { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; background: rgb(30 20 14 / .6); }
-  #start h1 { margin: 0; font-size: 40px; line-height: 1.05; }
-  #how { margin: 0; max-width: 46ch; }
-  #dot { position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(0 0 0 / .45); pointer-events: none; }
-  #name, #hint { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 4px 12px; border-radius: 8px; background: rgb(20 14 10 / .75); text-align: center; pointer-events: none; }
-  #name { top: calc(50% + 20px); }
-  #hint { top: 16px; }
-  #act { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); white-space: nowrap; }
-  #hang { position: fixed; right: 16px; top: 72px; background: rgb(20 14 10 / .75); }
-  #stick { position: fixed; left: 24px; bottom: 24px; width: 120px; height: 120px; border-radius: 50%; background: rgb(255 255 255 / .18); border: 2px solid rgb(255 255 255 / .5); pointer-events: none; }
-  #stick > div { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / .75); }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:#33251b;color:#fff;font:500 16px/1.45 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#start{position:fixed;inset:auto 0 0;padding:120px max(24px,5vw) 36px;background:linear-gradient(transparent,#2a1d14d9 45%,#2a1d14);pointer-events:none}
+#start>*{pointer-events:auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:700}
+p{margin:0 0 18px;max-width:56ch}
+button{font:700 17px Figtree,system-ui,sans-serif;min-height:48px;padding:0 26px;border:0;border-radius:8px;background:#ee5f78;color:#260a10;cursor:pointer}
+button:disabled{background:#6b5a4d;color:#fff;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007;pointer-events:none}
+#name{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#2a1d14e6;padding:6px 14px;border-radius:6px;white-space:nowrap;pointer-events:none}
+#act{position:fixed;left:50%;bottom:36px;transform:translateX(-50%)}
+#hang{position:fixed;right:16px;top:68px;min-height:44px;padding:0 16px;font-size:15px;background:#2a1d14b3;color:#fff}
+#hint{max-width:calc(100vw - 260px);position:fixed;left:16px;top:14px;background:#2a1d14b3;padding:6px 12px;border-radius:6px;font-size:14px;pointer-events:none}
+#stick{position:fixed;left:32px;bottom:40px;width:120px;height:120px;border-radius:50%;border:2px solid #fffc;background:#2a1d1466;pointer-events:none}
+#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#fffd}
+#visit{position:fixed;right:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#visit button{min-height:44px;padding:0 16px;font-size:15px;background:#2a1d14d9;color:#fff}#voice{min-height:44px;padding:0 10px;font:700 15px Figtree,system-ui,sans-serif;border:0;border-radius:8px;background:#2a1d14d9;color:#fff}#visit #talk{background:#ee5f78;color:#260a10}
+#chat{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:#2a1d14f0;border-radius:12px;padding:14px 16px}
+#you{color:#e2cdbb;font-size:15px;margin:0 0 4px;max-width:none}#said{font-size:20px;line-height:1.4;margin:0 0 12px;max-width:none;min-height:28px;max-height:26vh;overflow:auto;user-select:text;-webkit-user-select:text}
+#chat form{display:flex;gap:8px}#q{flex:1;min-width:0;min-height:48px;font:500 17px Figtree,system-ui,sans-serif;padding:0 14px;border-radius:8px;border:2px solid #8b705c;background:#fff;color:#241811}#q:focus{outline:3px solid #ee5f78;outline-offset:1px}#q::placeholder{color:#75614f}
+#start table{border-collapse:collapse;margin:0 0 16px}#start td{padding:2px 20px 2px 0;color:#e2cdbb}#start td+td{color:#fff;font-weight:700}
+#start{max-height:100%;overflow:auto}#start .cols{display:flex;flex-wrap:wrap;gap:4px 56px;align-items:start}
+#sheet{position:fixed;inset:0;overflow:auto;background:#fbf7f0;color:#2a1d14;color-scheme:light;user-select:text;-webkit-user-select:text;touch-action:auto}
+#sheet main{max-width:1080px;margin:auto;padding:36px 20px 60px}#sheet h1{color:#2a1d14}#sheet h2{font-size:21px;margin:30px 0 8px}#sheet p{max-width:70ch}#sheet a{color:#1d5575}
+#sheet .big{font-size:20px}#sheet .cols{columns:2 420px;column-gap:44px}#sheet section{break-inside:avoid}
+#sheet ul{list-style:none;margin:0;padding:0}#sheet li{padding:6px 0 6px 30px;position:relative;border-top:1px solid #e5dacb}#sheet li b{position:absolute;left:4px}
+#sheet li.no{color:#6d5a4b}#sheet li.key{color:#9c1f39;font-weight:700}#sheet li small{display:block;font-size:15px;font-weight:500;color:#4a392c}#sheet li.got b{color:#1d5575}
+#sheet details{margin-top:18px}#sheet summary{cursor:pointer;font-weight:700;min-height:44px;line-height:44px}#sheet dt{font-weight:700;margin-top:10px}#sheet dd{margin:0}
+#sheet .row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}#sheet button.alt{background:#e5dacb;color:#2a1d14}
+.talk #dot,.talk #name,.talk #act,.talk #hang,.talk #stick,.talk #hint{display:none!important}
+[hidden]{display:none!important}
 </style>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-} }
-</script>
-</head>
-<body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
 <canvas id="view" tabindex="0" aria-label="3D exam room"></canvas>
-<div id="dot" hidden></div>
-<div id="name" hidden></div>
-<div id="hint" role="status" hidden></div>
-<button id="act" type="button" hidden></button>
-<button id="hang" type="button" hidden>Hang eye chart here (P)</button>
-<div id="stick" hidden><div></div></div>
-<div id="start">
-  <h1>Exam room</h1>
-  <p id="how">W A S D to walk and the mouse to look around. Point the dot at the door, curtains or desk chair and press E to use them. Press Esc to free the mouse.</p>
-  <button id="go" type="button" disabled>Loading…</button>
-</div>
+<div id="dot" hidden></div><div id="name" role="status" hidden></div>
+<button id="act" hidden></button><button id="hang" hidden>Hang eye chart here (P)</button><div id="hint" hidden></div><div id="stick" hidden><i></i></div>
+<div id="visit" hidden><select id="voice" aria-label="Patient's voice" hidden></select><button id="talk">Talk (T)</button><button id="finish">Finish history</button></div>
+<div id="chat" hidden><p id="you"></p><p id="said" role="status"></p><form id="ask"><input id="q" aria-label="Your question to the patient" placeholder="Ask a question in your own words" autocomplete="off" maxlength="300" enterkeyhint="send"><button>Ask</button></form></div>
+<div id="start"><h1 id="pname"></h1><div class="cols"><div><p id="preason"></p><p id="ptask"></p></div><table id="vitals"></table></div><p id="how">Type your questions and press Enter. To look around or leave the chair, click the room: the mouse looks, W A S D moves, E sits, stands and opens things. Press T to talk again.</p><button id="go" disabled>Loading the room…</button></div>
+<div id="sheet" hidden></div>
 <script>
-  addEventListener('error', () => {
-    const go = document.getElementById('go');
-    if (go.disabled) go.textContent = 'Could not load the game';
-  }, true);
+{const g=document.getElementById('go'),fail=()=>{if(g.disabled)g.textContent='The room could not load. Reload to try again.'};
+addEventListener('error',fail,true);addEventListener('unhandledrejection',fail)}
 </script>
-<script type="module" src="main.js"></script>
-</body>
-</html>
+<script type="module" src="js/main.js"></script>
+</body></html>
