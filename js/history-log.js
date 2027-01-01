@@ -36,8 +36,6 @@ export function makeLog(interview) {
       }));
       if (!p.mine && turn && notes.some(n => n.turn === turn && n.place.startsWith(`${s.id}.`))) p.d.open = true;
     }
-    const done = all.reduce((n, a) => n + a.done, 0), areas = all.reduce((n, a) => n + a.all, 0), part = areas ? done / areas : 0;
-    $('logbar').value = part; $('logsum').textContent = `${Math.round(part * 100)}% explored · ${all.filter(a => a.status === 'Complete').length} of ${all.length} sections complete`;
   };
   log.reset = () => { for (const [id, p] of parts) { p.mine = false; p.d.open = id === 'pc'; } body.scrollTop = 0; log.update(); };
 
