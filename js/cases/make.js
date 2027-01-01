@@ -4,6 +4,7 @@
 // One short case
 //   id, name, age, sex ('m'/'f'), job, home (marital status), reason (shown on the start screen: never the diagnosis)
 //   teller   someone else answers: { name, rel: 'father', alone: true if the patient is not there }          knows   hard words this patient does know
+//   scene    what the doctor sees at the start, if the patient is not simply sitting across the desk
 //   main     ids in library.js of the symptom he came with          life    { from, hobby, food, pet, lives }
 //   t        { topic id: [answer, ...log entries] }. A topic left out gets the library's answer, mostly "No, no ...".
 //            An entry is "+Label: detail". + has it, - denies it, ? unsure, nothing plain information.
@@ -92,13 +93,13 @@ export function makeCase(c) {
   const L = c.life || {}, life = [[/hobb(y|ies)|free time|spare time|for fun|^(?!.*(drink|alcohol|beer)).*\bdo .{0,15}weekends?\b/, L.hobby], [/favou?rite (food|meal|dish|thing to eat)/, L.food], [/^(?!.*\b(my|in(side)? your|died|are you|scared|afraid|allerg\w*)\b).*\b(pets?|dogs?|cats?(?! scan)|puppy|kitten)\b/, L.pet || 'No pets, no.'],
     ...(own.grewup ? [] : [[/where (were|was) you (born|raised)|where (are|do) you (come )?from|(grow|grew) up|home ?town/, L.from]]), [/how did you (get|come) here|did you (walk|drive) here|who (came|is) (here )?with you|(come|here) alone/, L.came || 'I got a ride.']].filter(x => x[1]);
   const parts = Object.keys(own).concat(main).map(id => LIB[id]?.part).filter(Boolean), list = `${first} ${last} ${they ? c.teller.name : ''}`.toLowerCase().split(/\s+/).filter(Boolean);
-  const who = they ? c.teller.name.split(' ') : null;
+  const who = they ? c.teller.name.split(' ') : null, kid = they && c.age < 16 && `${first} is here with ${c.teller.rel}.`; // a child simply came with a parent: no need for the parent's name
   return {
     id: c.id,
-    sheet: { name: c.name, short: they ? `${c.teller.title || 'Mr.'} ${who.at(-1)}` : `${title} ${last}`, age: c.age, sex: c.age < 16 ? (he ? 'boy' : 'girl') : he ? 'man' : 'woman', reason: c.reason, called: list, ...(they && !c.teller.alone && { scene: `${first} is sitting across from you, with ${who.join(' ')} standing beside ${he ? 'him' : 'her'}.` }), voice: they ? c.teller.sex || 'm' : c.sex,
-      personal: [['Full name', full], ['Age', `${c.age}`], ['Sex', he ? 'Male' : 'Female'], ['Occupation', c.job], ...(c.age > 15 ? [['Marital status', c.home]] : []), ...(they ? [['Speaking with', `${c.teller.name}, ${c.teller.rel}`]] : [])],
+    sheet: { name: c.name, short: kid ? first : they ? `${c.teller.title || 'Mr.'} ${who.at(-1)}` : `${title} ${last}`, age: c.age, sex: c.age < 16 ? (he ? 'boy' : 'girl') : he ? 'man' : 'woman', reason: c.reason, called: list, ...(c.scene && { scene: c.scene }), ...(they && !c.teller.alone && { scene: kid || `${first} is sitting across from you, with ${who.join(' ')} standing beside ${he ? 'him' : 'her'}.` }), voice: they ? c.teller.sex || 'm' : c.sex,
+      personal: [['Full name', full], ['Age', `${c.age}`], ['Sex', he ? 'Male' : 'Female'], ['Occupation', c.job], ...(c.age > 15 ? [['Marital status', c.home]] : []), ...(they ? [['Speaking with', kid ? c.teller.rel[0].toUpperCase() + c.teller.rel.slice(1) : `${c.teller.name}, ${c.teller.rel}`]] : [])],
       vitals: vitalsOf(c.id),
-      task: `${they ? `You are speaking with ${c.teller.name}, ${c.teller.rel}. ` : ''}Take a full history. There is no time limit. Submit your differential diagnosis whenever you are ready.` },
+      task: `${kid ? `${kid} ` : they ? `You are speaking with ${c.teller.name}, ${c.teller.rel}. ` : ''}Take a full history. There is no time limit. Submit your differential diagnosis whenever you are ready.` },
     person: { manner: c.manner || 'friendly', about: c.about || 'An ordinary person who answers in short everyday sentences.', life, unknown: L.unknown ? [L.unknown] : undefined, body: they ? (he ? 'his' : 'her') : 'my', late: true, ...(parts.length && { own: new RegExp(`\\b(${parts.join('|')})\\b`) }) },
     jargon: Object.fromEntries(Object.entries(jargon).filter(([w]) => !(c.knows || []).includes(w))),
     topics, record: rows, marks: MANNERS, rubric, ...(!own.site && { hpi: NONPAIN }),

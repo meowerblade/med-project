@@ -21,7 +21,7 @@ function readClip(name, c, only, fix) {
 }
 
 // standing: he came along with the patient and stands beside the chair. quiet: somebody else does the talking.
-export async function makePatient(scene, file, look, { x, z, ry }, { standing = false, quiet = false } = {}) {
+export async function makePatient(scene, file, look, { x, y = 0, z, ry }, { standing = false, quiet = false } = {}) {
   const got = await fetch(`models/patients/${file}.glb`); if (!got.ok) throw new Error(`${file}: ${got.status}`);
   const model = await got.arrayBuffer(), act = look.act || {}, tall = look.height || 1;
   // With createImageBitmap out of sight, the loader reads pictures through <img>, which the published page allows.
@@ -35,7 +35,7 @@ export async function makePatient(scene, file, look, { x, z, ry }, { standing = 
   const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(), q = new THREE.Quaternion(), w = new THREE.Quaternion(), pw = new THREE.Quaternion(), pq = new THREE.Quaternion();
   root.updateMatrixWorld(true); // men, women and children are each made to one size, which tells them apart
   const k = bones.Head.getWorldPosition(A).y < 1.4 ? 0.79 : 1, own = bones.Head.getWorldPosition(A).y > 1.4 && A.y < 1.56 ? CLIPS.female : CLIPS.male, size = k * tall;
-  const place = new THREE.Group(); place.position.set(x, 0, z); place.rotation.y = ry; root.scale.setScalar(tall); place.add(root); scene.add(place);
+  const place = new THREE.Group(); place.position.set(x, y, z); place.rotation.y = ry; root.scale.setScalar(tall); place.add(root); scene.add(place);
 
   const stand = Object.fromEntries(Object.entries(bones).map(([n, b]) => [n, b.quaternion.clone()])); // the model as made: standing
   const mix = new THREE.AnimationMixer(root), upper = id => UPPER.test(id), base = standing ? CLIPS.male.idle : own.sit;
@@ -125,7 +125,7 @@ export async function makePatient(scene, file, look, { x, z, ry }, { standing = 
     sat += ((s.pose ? 0 : 1) - sat) * (1 - Math.exp(-2.5 * dt));
 
     // ---------- how the illness makes him sit, breathe and move ----------
-    const lean = (act.lean || 0) * 0.34 * sat, stoop = (act.stoop || 0) * 0.16, slump = (act.slump || 0) * sat, fret = (act.restless || 0) * sat, beat = pulse ? Math.max(0, Math.sin(t * 7.6)) ** 3 : 0;
+    const lean = (act.lean || 0) * 0.34 * sat, stoop = (act.stoop || 0) * 0.16, slump = (act.slump || 0) * sat, fret = (act.restless || 0) * sat, beat = s.heart ? s.heart.wave() : pulse ? Math.max(0, Math.sin(t * 7.6)) ** 3 : 0;
     bones.L_Hand.getWorldPosition(handL); bones.R_Hand.getWorldPosition(handR);
     turn('Spine', lean - slump * 0.1 + Math.sin(t * 0.9) * 0.03 * fret, Math.sin(t * 0.63) * 0.09 * fret, slump * 0.13 + Math.sin(t * 1.3) * 0.045 * fret);
     turn('Spine1', stoop * 0.5, 0, 0); turn('Spine2', stoop, 0, 0);
@@ -133,6 +133,7 @@ export async function makePatient(scene, file, look, { x, z, ry }, { standing = 
       air += dt * act.breaths / 60; const u = air % 1, b = u < 0.42 ? Math.sin(u / 0.42 * Math.PI / 2) : Math.cos((u - 0.42) / 0.58 * Math.PI / 2), e = act.shallow ? 0.25 : 0.35 + (act.effort || 0) * 0.65; gasp = b * (act.effort || 0);
       turn('Spine1', -0.035 * b * e, 0, 0); turn('L_Clavicle', 0, 0, 0.1 * b * e); turn('R_Clavicle', 0, 0, -0.1 * b * e);
     }
+    if (s.heart) { const b = s.heart.air; turn('Spine1', -0.07 * b, 0, 0); turn('Spine2', -0.06 * b, 0, 0); turn('L_Clavicle', 0, 0, 0.17 * b); turn('R_Clavicle', 0, 0, -0.17 * b); } // his chest follows the breath that is heard
     if (!standing && sat > 0.01 && (lean || stoop || slump)) { reach('L', handL, sat); reach('R', handR, sat); } // the hands stay where they rest
     if (act.guard && sat > 0.01) { reach('L', spotAt(LAP, goal), sat); bones.L_Hand.getWorldPosition(goal); bones.L_Forearm.getWorldPosition(handL); reach('R', goal.lerp(handL, 0.22), sat, 0.35); } // one arm cradles the other
     if (act.chorea) chorea(dt);

@@ -170,7 +170,7 @@ export default [
     check: 'whether history can separate tricuspid stenosis from regurgitation. The source leaves it to the echocardiogram.', src: [M + 'tricuspid-stenosis'],
   },
   {
-    id: 'vance', dx: 'tricuspid-regurgitation', name: 'Mr. Leonard Vance', age: 75, sex: 'm', job: 'Retired welder', home: 'Married', reason: 'Swollen belly and legs', main: 'swelling',
+    id: 'vance', scene: 'Mr. Vance is sitting on the exam table with his shirt off. You can talk to him, and listen to his heart with the stethoscope.', dx: 'tricuspid-regurgitation', name: 'Mr. Leonard Vance', age: 75, sex: 'm', job: 'Retired welder', home: 'Married', reason: 'Swollen belly and legs', main: 'swelling',
     about: 'Gruff but friendly. Has seen a lot of doctors.', life: { from: 'Pittsburgh.', hobby: 'Fixing old radios.', food: 'Kielbasa.', lives: 'With my wife, Dot.', came: 'Dot drove.' },
     t: {
       open: ['My belly and my legs are swollen, doctor.', 'Swollen belly and legs', '+Swollen belly|belly', '+Swollen legs|legs'],

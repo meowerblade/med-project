@@ -1,6 +1,6 @@
 // Plays every case in js/cases/: coverage of the cardiology collection, the answers, the History Log and the score.
 import { CASES, DRAFTS, caseById } from '../js/cases/index.js'; import { LIB } from '../js/cases/library.js'; import { makeInterview, tidy } from '../js/interview.js';
-import { scoreInfo, scoreDiagnosis, answerTo } from '../js/score.js'; import { DIAGNOSES, recognize, nameOf } from '../js/diagnoses.js'; import { brief } from '../js/mind.js'; import { LOOKS } from '../js/looks.js';
+import { scoreInfo, scoreDiagnosis, answerTo } from '../js/score.js'; import { DIAGNOSES, recognize, nameOf } from '../js/diagnoses.js'; import { brief } from '../js/mind.js'; import { LOOKS } from '../js/looks.js'; import { EXAMS, AREAS } from '../js/exams.js'; import { soundAt } from '../js/heart.js';
 
 let bad = 0, n = 0; const is = (name, got, want) => { n++; const g = JSON.stringify(got), w = JSON.stringify(want); if (g !== w) { bad++; console.log(`WRONG ${name}: want ${w} got ${g}`); } };
 const no = (name, list) => is(name, list, []);
@@ -20,8 +20,18 @@ no('somebody else speaks, but nobody is there', DRAFTS.filter(c => !!c.teller !=
 // Mr. Brooks has a file of his own, so he is asked separately.
 for (const q of ["What's the main complaint?", 'Main complaint?', 'What is the chief complaint?', 'What is the main reason for the consultation?', 'What is your main problem?']) is(`brooks: ${q}`, makeInterview(caseById('brooks')).ask(q).topics, ['open']);
 
+no('a parent named in full before anybody asked', DRAFTS.filter(c => c.teller && c.age < 16).filter(c => { const s = caseById(c.id).sheet; return [s.scene, s.task, s.short, ...s.personal.flat()].some(x => x.includes(c.teller.name)) || !/ is here with h/.test(s.scene); }).map(c => c.id));
+
 // ---------- vital signs ----------
 for (const { id } of CASES) { const v = caseById(id).sheet.vitals, rr = +v.find(r => /RR/.test(r[0]))?.[1], seen = LOOKS[id]?.act?.breaths; is(`: all seven vital signs`, v.length >= 7 && v.every(r => r[1] && !/undefined|NaN|not (taken|recorded)/i.test(r[1])), true); if (seen) is(`: breathes as fast as he looks`, rr, seen); }
+
+// ---------- examinations ----------
+for (const [id, e] of Object.entries(EXAMS)) {
+  const k = caseById(id), hr = k.sheet.vitals[1][1], loudest = AREAS.map(a => [soundAt(e, a.at[0], a.at[1]).murmur, a.id]).sort((a, b) => b[0] - a[0])[0][1];
+  is(`${id}: the heart beats as the vital signs say`, [parseInt(hr), /irregular/.test(hr)], [e.rate, e.irregular > 0]); is(`${id}: bare and on the table`, [!!LOOKS[id].table, !!LOOKS[id].bare], [true, true]);
+  no(`${id}: areas without a sound`, AREAS.filter(a => !e.sounds[a.id]).map(a => a.id)); is(`${id}: nothing to hear on the belly`, soundAt(e, 0, 1.05).loud < 0.01, true);
+  if (id === 'vance') is('vance: the murmur is loudest in the tricuspid area', loudest, 'tricuspid');
+}
 
 // ---------- how a doctor might put it ----------
 const WAYS = {

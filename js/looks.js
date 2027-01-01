@@ -1,6 +1,7 @@
 // What every patient looks like. The age comes from the case, so a face always matches it. Nobody shares a base person.
 //
 //   base      the person in models/people/ whose head it is        body    another person's clothes and hands
+//   legs      below the belt, somebody else's trousers          belt     how high above the floor that is, in metres
 //   height    1 is as made (a man of 1.80 m, a woman of 1.73 m)    skin    '#hex'; left out: as made
 //   hair      ['#hex', how much of it is coloured, share of the strands that changed: below 1 is greying]
 //   beard     true: he has one, and it greys with the hair     hat    true: what is on his head is not hair     fair   true: hair so blond that it must be pointed out     bald   true: the top of his head is skin
@@ -14,6 +15,9 @@
 //             pale ashen blue (lips, fingertips) malar (cheeks) flush sweat rings (under the eyes) mottled vein (neck) belly legs puffy
 //   spots, lumps    marks and swellings in one place               sign    the same in words, for a doctor to check
 //   act       how he sits and moves: lean stoop breaths (a minute) effort drowsy pulse (neck and head) chorea restless grimace mood hold ('chest')
+//   bare      no shirt: how high above the floor the neck of body reaches, where his own begins
+//   device    a pacemaker under the skin: [across, height, 0, size]
+//   table     true: he sits on the exam table, ready to be examined
 //   with      who came along and speaks for the patient            alone: that person is the one in the chair
 const GREY = '#a9a6a1', WHITE = '#dedbd5', STEEL = '#8b8a89', SALT = '#77706a';
 // The pad of a fingertip and the nail on its other side, measured from the last joint of finger n (1 is the index finger).
@@ -71,7 +75,8 @@ export const LOOKS = {
   thorne: { base: 'Business_Male_04', bald: true, shape: { thin: 0.6, gaunt: 0.7, beak: 0.6, long: 0.4, ears: 0.6 }, signs: { pale: 0.5 }, act: { stoop: 0.5 }, sign: 'Pale.' },
   lawson: { base: 'Sports_Male_03', height: 1.07, hair: [SALT, 0.5, 0.25], old: 0.25, top: ['#7a2f35', 0.75], shape: { thin: 0.7, long: 0.6, wide: -0.3, cheek: 0.2 }, act: { pulse: 1 }, sign: 'Very tall and long-limbed; the arteries in his neck pound and his head nods with each beat.' },
   moreau: { base: 'Business_Female_01', height: 0.96, skin: '#6e4530', shape: { thin: 0.4, arms: -0.3, lips: 0.3 }, top: ['#6c5140', 0.45], signs: { belly: 0.85, legs: 0.8, vein: 1 }, act: { pulse: 0.45 }, sign: 'A swollen belly and legs, and full neck veins that flicker.' },
-  vance: { base: 'Gardener_Male_01', beard: true, hair: [WHITE, 0.9], shape: { thin: 0.3, gaunt: 0.5, nose: 0.5, ears: 0.5 }, trousers: ['#4b4f58', 0.8], signs: { belly: 0.9, legs: 0.9, vein: 1 }, act: { stoop: 0.35, pulse: 0.8 }, sign: 'A swollen belly and legs; the veins in his neck swell with every beat.' },
+  vance: { base: 'Gardener_Male_01', body: 'Sports_Male_01', legs: 'Male_Adult_14', belt: 0.995, bare: 1.535, table: true, beard: true, hair: [WHITE, 0.9], shape: { fat: 0.25, arms: -0.7, gaunt: 0.5, nose: 0.5, ears: 0.5 }, trousers: ['#4b4f58', 0.8], signs: { belly: 1, legs: 0.9, vein: 1 }, act: { stoop: 0.35, pulse: 0.8 },
+    device: [0.1, 1.403, 0, 0.028], sign: 'Shirt off on the exam table: a swollen belly and legs, the veins in his neck swell with every beat, and a pacemaker under the skin below the left collarbone with its scar.' },
   fletcher: { base: 'Female_Adult_12', shape: { thin: 0.2, cheek: 0.5, jaw: -0.3 } },
   delgado: { base: 'Male_Adult_17', shape: { fat: 0.1 }, signs: { legs: 0.8, vein: 0.7, belly: 0.1 }, sign: 'Swollen legs and full neck veins.' },
 

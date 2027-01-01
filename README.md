@@ -25,6 +25,8 @@ Outside Claude, the patient answers from the written script and uses your comput
 - `models/patients/`: the finished 3D people, one file each. After a change in `js/looks.js` other than `act` or `height`, make them again with `tools/make-people.html`
 - `js/patient.js`, `js/patients/clips.js`: how people sit, breathe, talk and move, and how an illness changes that (`act` in `js/looks.js`)
 - `js/arrival.js`: how the patient opens the door, walks in and sits down at the start
+- `js/exams.js`: who can be examined, and what is heard in each area of the chest. Only Mr. Vance so far
+- `js/heart.js`, `js/stethoscope.js`: the beating heart with its sounds, and the stethoscope
 - `js/visit.js`, `js/interview.js`, `js/mind.js`, `js/voice.js`: the visit, understanding questions, and speech
 - `js/cases/`: the medical content of each case
   - `cardiology/`: the short cases. Each holds only what is special about that patient, and `check` names what a doctor should still confirm
