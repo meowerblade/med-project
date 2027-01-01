@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exam room</title>
+<meta name="claude:search" content="A first-person 3D doctor's exam room that runs in the browser. Walk around, open the door and curtains, sit in the desk chair, pose the doctor's hands and choose where the eye chart hangs. Works with mouse and keyboard or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #33251b; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 10px; background: #2f6f86; color: #fff; cursor: pointer; }
+  button:hover { background: #3a849f; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #start { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; background: rgb(30 20 14 / .6); }
+  #start h1 { margin: 0; font-size: 40px; line-height: 1.05; }
+  #how { margin: 0; max-width: 46ch; }
+  #dot { position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(0 0 0 / .45); pointer-events: none; }
+  #name, #hint { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 4px 12px; border-radius: 8px; background: rgb(20 14 10 / .75); text-align: center; pointer-events: none; }
+  #name { top: calc(50% + 20px); }
+  #hint { top: 16px; }
+  #act { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); white-space: nowrap; }
+  #hang { position: fixed; right: 16px; top: 72px; background: rgb(20 14 10 / .75); }
+  #stick { position: fixed; left: 24px; bottom: 24px; width: 120px; height: 120px; border-radius: 50%; background: rgb(255 255 255 / .18); border: 2px solid rgb(255 255 255 / .5); pointer-events: none; }
+  #stick > div { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / .75); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D exam room"></canvas>
+<div id="dot" hidden></div>
+<div id="name" hidden></div>
+<div id="hint" role="status" hidden></div>
+<button id="act" type="button" hidden></button>
+<button id="hang" type="button" hidden>Hang eye chart here (P)</button>
+<div id="stick" hidden><div></div></div>
+<div id="start">
+  <h1>Exam room</h1>
+  <p id="how">W A S D to walk and the mouse to look around. Point the dot at the door, curtains or desk chair and press E to use them. Press Esc to free the mouse.</p>
+  <button id="go" type="button" disabled>Loading…</button>
+</div>
+<script>
+  addEventListener('error', () => {
+    const go = document.getElementById('go');
+    if (go.disabled) go.textContent = 'Could not load the game';
+  }, true);
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
