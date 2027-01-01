@@ -60,6 +60,15 @@ export const person = {
   ],
 };
 
+// For Claude, where it may answer: what he keeps to himself until he is asked.
+export const hints = [
+  'Reveal last night (at rest, 25 minutes, cold sweat) ONLY if the doctor asks about rest, night, sleep, the last or worst episode, or sweating.',
+  'Reveal Viagra ONLY if the doctor asks about it, sexual health, or medicines taken now and then.',
+  'Mention cholesterol ONLY if asked about it, blood tests or statins.',
+  'Mention ibuprofen ONLY if asked about other, over-the-counter or pain medicines.',
+  'If asked whether there is anything else and last night has not come up, say Karen told you to mention last night, and wait to be asked about it.',
+];
+
 export const jargon = { // said back to the doctor: patients do not know these words
   dyspnea: 'shortness of breath', dyspnoea: 'shortness of breath', orthopnea: 'breathless lying flat', orthopnoea: 'breathless lying flat', pnd: 'waking up breathless', 'paroxysmal nocturnal': 'waking up breathless',
   diaphoresis: 'sweating', diaphoretic: 'sweating', syncope: 'fainting', presyncope: 'nearly fainting', hemoptysis: 'coughing up blood', haemoptysis: 'coughing up blood', melena: 'black stools', emesis: 'vomiting',

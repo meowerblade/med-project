@@ -8,26 +8,30 @@ import { makeVoice } from './voice.js';
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 
-export function makeVisit(kase, ctl, canvas, patient) {
-  const { sheet } = kase;
+// choose opens the list of patients again. v.load(another case) turns everything over to that patient.
+export function makeVisit(kase, ctl, canvas, patient, choose) {
+  let { sheet } = kase, mind = makeMind(kase);
   let iv = makeInterview(kase), talking = false, done = false, pending = 0, shown = -1, answer = '';
 
-  $('pname').textContent = `${sheet.name}, ${sheet.age}`;
-  $('preason').textContent = `Reason for visit: ${sheet.reason.toLowerCase()}.`;
-  $('ptask').textContent = sheet.task;
   const fill = (table, rows) => table.replaceChildren(...rows.map(([k, v]) => { const r = el('tr'); r.append(el('td', k), el('td', v)); return r; }));
-  fill($('vitals'), sheet.vitals);
+  const front = () => { // the start screen
+    $('pname').textContent = `${sheet.name}, ${sheet.age}`;
+    $('preason').textContent = `Reason for visit: ${sheet.reason.toLowerCase()}.`;
+    $('ptask').textContent = sheet.task;
+    fill($('vitals'), sheet.vitals.length > 1 ? sheet.vitals : sheet.personal.slice(1));
+  };
+  front();
 
   // ---------- Personal Info and Vitals: one panel, filled from the case. It never touches the conversation. ----------
   const record = makeLog(() => iv); // the History Log stays open while the conversation goes on
-  const card = $('card'), tabs = [[$('info'), sheet.personal], [$('signs'), sheet.vitals]];
+  const card = $('card'), tabs = [[$('info'), 'personal'], [$('signs'), 'vitals']];
   let open = null; // the button whose panel is showing
   const show = b => {
     open = b; card.hidden = !b;
-    for (const [t, rows] of tabs) { t.setAttribute('aria-expanded', t === b); if (t === b) { $('cardname').textContent = t.textContent; fill($('cardrows'), rows); card.scrollTop = 0; } }
+    for (const [t, rows] of tabs) { t.setAttribute('aria-expanded', t === b); if (t === b) { $('cardname').textContent = t.textContent; fill($('cardrows'), sheet[rows]); card.scrollTop = 0; } }
   };
   for (const [b, rows] of tabs) {
-    b.hidden = !rows?.length;
+    b.hidden = !sheet[rows]?.length;
     b.onmousedown = e => e.preventDefault(); // the cursor stays in the question box
     b.onclick = () => show(open === b ? null : b);
   }
@@ -44,11 +48,11 @@ export function makeVisit(kase, ctl, canvas, patient) {
   const below = () => { if (!$('visit').hidden) document.documentElement.style.setProperty('--top', `${Math.round($('visit').getBoundingClientRect().bottom + 10)}px`); };
   new ResizeObserver(measure).observe($('chat')); new ResizeObserver(below).observe($('visit')); addEventListener('resize', measure);
 
-  const mind = makeMind(kase), voice = makeVoice($('voice'));
-  const v = { get talking() { return talking; } };
+  const voice = makeVoice($('voice')); voice.who = sheet.voice;
+  const v = { get talking() { return talking; }, arriving: false, again: () => v.talk() }; // arriving: he is not in his chair yet
   v.begin = () => { $('visit').hidden = false; if (!iv.state.log.length) $('you').textContent = `${sheet.short} is sitting across from you.`; };
   v.talk = () => {
-    if (!ctl.on || done) return;
+    if (!ctl.on || done || v.arriving) return;
     talking = true; ctl.release(); document.body.classList.add('talk'); $('chat').hidden = false; $('talk').hidden = true; $('q').focus();
   };
   v.walk = () => { talking = false; document.body.classList.remove('talk'); $('chat').hidden = true; $('talk').hidden = false; $('q').blur(); };
@@ -72,7 +76,7 @@ export function makeVisit(kase, ctl, canvas, patient) {
     const mine = pending = Date.now(), now = iv, p = patient();
     $('you').textContent = `You: ${text}`; answer = ''; $('said').textContent = '…'; voice.stop(); if (p) { p.voiced = false; p.at = p.saying.length; p.thinking = true; }
     await mind.settle(2500);
-    const hint = setTimeout(() => { if (pending === mine && !mind.asked) $('said').textContent = 'If you are asked to let this page use Claude, allow it. That is how he understands you.'; }, 4000);
+    const hint = setTimeout(() => { if (pending === mine && !mind.asked) $('said').textContent = 'If you are asked to let this page use Claude, allow it. That is how the patient understands you.'; }, 4000);
     const smart = mind.on ? await mind.answer(text, now.state.log) : null; clearTimeout(hint);
     if (pending !== mine) return; // submitted or started again meanwhile
     pending = 0; if (p) p.thinking = false;
@@ -93,11 +97,11 @@ export function makeVisit(kase, ctl, canvas, patient) {
   // ---------- the end: only ever by the player's own choice. Form, confirmation, then the score. ----------
   const box = $('sheet'), page = m => { box.replaceChildren(m); box.hidden = false; box.scrollTop = 0; box.tabIndex = -1; box.focus(); };
   function finish() {
-    const s = iv.state, was = { talking, log: record.open }; if (done) return;
+    const s = iv.state, was = { talking: talking || v.arriving, log: record.open }; if (done) return;
     done = true; show(null); record.show(false); voice.stop(); if (patient()) { patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
     const close = () => { box.hidden = true; box.replaceChildren(); done = false; ctl.on = true; $('visit').hidden = false; };
     const back = () => { close(); if (was.log) record.show(true); if (was.talking) v.talk(); else canvas.focus(); }; // everything as it was
-    const score = () => page(results(kase, iv, s.picks, () => { iv = makeInterview(kase); record.reset(); answer = ''; $('q').value = $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`; close(); v.talk(); }));
+    const score = () => page(results(kase, iv, s.picks, () => { v.load(kase); close(); v.again(); }, choose && (() => { close(); $('visit').hidden = true; ctl.on = false; choose(); })));
     // From here the visit is locked: an answer still on its way is dropped, and the only way on is a new visit.
     const submit = () => { if (s.submitted) return; s.submitted = true; pending = 0; if (patient()) patient().thinking = false; score(); };
     s.picks ||= ['', '', '', '', ''];
@@ -105,7 +109,12 @@ export function makeVisit(kase, ctl, canvas, patient) {
   }
   $('finish').onclick = finish;
 
-  v.save = () => ({ state: iv.state, talking, done, draft: $('q').value });
+  // A fresh visit, with this patient or another one.
+  v.load = k => {
+    if (k !== kase) { kase = k; sheet = k.sheet; mind = makeMind(k); voice.who = sheet.voice; for (const [b, rows] of tabs) b.hidden = !sheet[rows]?.length; front(); }
+    iv = makeInterview(kase); record.build(); record.reset(); voice.stop(); pending = 0; answer = ''; shown = -1; $('q').value = $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`;
+  };
+  v.save = () => ({ id: kase.id, state: iv.state, talking, done, draft: $('q').value });
   v.restore = d => {
     if (!d?.state) return;
     iv = makeInterview(kase, d.state); record.update(); $('q').value = d.draft || '';

@@ -17,11 +17,11 @@ pericarditis|Pericarditis|inflammation of the pericardium
 tamponade|Cardiac tamponade|tamponade;pericardial tamponade
 myocarditis|Myocarditis|
 endocarditis|Infective endocarditis|endocarditis;bacterial endocarditis
-heart-failure|Heart failure|chf;congestive heart failure;cardiac failure;hf;left ventricular failure;lvf;pulmonary edema;pulmonary oedema
+heart-failure|Heart failure|chf;congestive heart failure;cardiac failure;hf;left ventricular failure;lvf
 hcm|Hypertrophic cardiomyopathy|hcm;hocm;hypertrophic obstructive cardiomyopathy
 af|Atrial fibrillation|af;afib;a fib
-arrhythmia|Arrhythmia|svt;supraventricular tachycardia;palpitations;tachycardia
-hypertensive-crisis|Hypertensive emergency|hypertensive crisis;malignant hypertension
+arrhythmia|Arrhythmia|palpitations;tachycardia;irregular heartbeat;dysrhythmia
+hypertensive-crisis|Hypertensive emergency|hypertensive crisis;malignant hypertension;hypertensive encephalopathy;hypertensive emergency with encephalopathy
 pad|Peripheral artery disease|pad;pvd;peripheral vascular disease;claudication;intermittent claudication
 pneumonia|Pneumonia|cap;community acquired pneumonia;chest infection;lower respiratory tract infection;lrti
 pneumothorax|Pneumothorax|collapsed lung;tension pneumothorax;punctured lung
@@ -121,6 +121,66 @@ cellulitis|Cellulitis|skin infection
 eczema|Eczema|dermatitis;atopic dermatitis
 anaphylaxis|Allergic reaction|anaphylaxis;allergy
 panic|Panic attack or anxiety|panic attack;panic disorder;panic;anxiety;anxiety disorder;generalized anxiety disorder;anxiety attack
+digoxin-toxicity|Digitalis (digoxin) toxicity|digitalis toxicity;digoxin toxicity;digitalis poisoning;digoxin poisoning;digoxin overdose;digoxin;digitalis
+pulmonary-edema|Acute pulmonary edema|pulmonary edema;pulmonary oedema;flash pulmonary edema;acute heart failure;acute decompensated heart failure;acute left ventricular failure
+angina-decubitus|Angina decubitus|decubitus angina
+nocturnal-angina|Nocturnal angina|night angina
+microvascular-angina|Microvascular angina (syndrome X)|microvascular angina;cardiac syndrome x;syndrome x;coronary microvascular disease;microvascular dysfunction
+silent-mi|Silent heart attack|silent mi;silent myocardial infarction;painless mi;painless myocardial infarction;painless heart attack;silent ischemia
+hypertension|High blood pressure (uncomplicated)|hypertension;high blood pressure;htn;essential hypertension;primary hypertension;uncomplicated hypertension;asymptomatic hypertension
+white-coat|White coat hypertension|white coat effect;white coat syndrome
+renal-artery-stenosis|Renal artery stenosis|ras;renovascular hypertension;fibromuscular dysplasia;renal stenosis;narrowed kidney artery
+primary-aldosteronism|Primary aldosteronism|conn syndrome;conns syndrome;hyperaldosteronism
+pheochromocytoma|Pheochromocytoma|phaeochromocytoma;pheo
+pulmonary-hypertension|Pulmonary hypertension|pulmonary arterial hypertension;pah
+rheumatic-fever|Acute rheumatic fever|rheumatic fever;arf;rheumatic carditis
+chorea|Sydenham chorea|sydenham;sydenhams chorea;chorea;rheumatic chorea;st vitus dance
+rheumatic-heart|Rheumatic heart disease|rhd;rheumatic valve disease
+subacute-ie|Subacute infective endocarditis|subacute endocarditis;subacute bacterial endocarditis;sbe
+acute-ie|Acute infective endocarditis|acute endocarditis;acute bacterial endocarditis;right sided endocarditis;right sided infective endocarditis;acute right sided infective endocarditis;tricuspid endocarditis;septic pulmonary emboli
+effusion|Pericardial effusion|fluid around the heart
+constrictive|Constrictive pericarditis|pericardial constriction;chronic constrictive pericarditis
+adhesive-pericarditis|Adhesive pericarditis|adherent pericardium;adhesive mediastinopericarditis
+mitral-stenosis|Mitral stenosis|mitral valve stenosis;rheumatic mitral stenosis
+mitral-regurgitation|Chronic mitral regurgitation|mitral regurgitation;mitral insufficiency;mitral incompetence;mr;leaky mitral valve
+acute-mr|Acute mitral regurgitation|papillary muscle rupture;ruptured papillary muscle;chordal rupture
+mvp|Mitral valve prolapse|mvp;floppy mitral valve;barlow syndrome;prolapsed mitral valve
+aortic-regurgitation|Aortic regurgitation|aortic insufficiency;aortic incompetence;leaky aortic valve;ar
+tricuspid-stenosis|Tricuspid stenosis|tricuspid valve stenosis
+tricuspid-regurgitation|Tricuspid regurgitation|tricuspid insufficiency;tricuspid incompetence;leaky tricuspid valve
+pulmonary-stenosis|Pulmonary stenosis|pulmonic stenosis;pulmonary valve stenosis;pulmonic valve stenosis
+pulmonary-regurgitation|Pulmonary regurgitation|pulmonic regurgitation;pulmonary insufficiency;pulmonic insufficiency;leaky pulmonary valve
+dilated-cm|Dilated cardiomyopathy|dcm;alcoholic cardiomyopathy;peripartum cardiomyopathy
+restrictive-cm|Restrictive cardiomyopathy|rcm;cardiac amyloidosis;amyloid heart disease
+sinus-tachycardia|Sinus tachycardia|
+psvt|Paroxysmal supraventricular tachycardia (PSVT)|psvt;svt;supraventricular tachycardia;paroxysmal svt;avnrt;avrt;paroxysmal tachycardia
+wpw|Wolff-Parkinson-White syndrome|wpw;wolff parkinson white;preexcitation syndrome;accessory pathway
+flutter|Atrial flutter|flutter;aflutter
+vt|Ventricular tachycardia|vt;v tach;vtach
+extrasystoles|Extrasystoles (extra beats)|extrasystole;extra beats;ectopic beats;ectopics;premature beats;pvc;pvcs;pac;pacs;vpb;premature ventricular contractions;premature atrial contractions;ventricular premature beats
+sinus-brady|Sinus bradycardia|bradycardia;slow heart rate
+sss|Sick sinus syndrome|sss;sick sinus;tachy brady syndrome;tachycardia bradycardia syndrome;sinus node dysfunction;sinus node disease
+junctional|Junctional rhythm|nodal rhythm;junctional bradycardia;junctional escape rhythm
+heart-block|Heart block (degree not stated)|heart block;av block;atrioventricular block
+av-block-1|First-degree heart block|first degree av block;first degree atrioventricular block;1st degree heart block;1st degree av block
+av-block-2-1|Second-degree heart block, Mobitz type I|mobitz i;mobitz 1;mobitz type i;mobitz type 1;wenckebach;second degree av block type 1;second degree heart block type 1;second degree heart block type i
+av-block-2-2|Second-degree heart block, Mobitz type II|mobitz ii;mobitz 2;mobitz type ii;mobitz type 2;second degree heart block;second degree av block;second degree av block type 2;second degree heart block type 2;second degree heart block type ii
+av-block-3|Third-degree (complete) heart block|complete heart block;third degree heart block;third degree av block;complete av block;3rd degree heart block;3rd degree av block;stokes adams;adams stokes;stokes adams attack;adams stokes attack
+taa|Thoracic aortic aneurysm|taa;thoracic aneurysm;aortic aneurysm;ascending aortic aneurysm;aortic arch aneurysm
+cardiogenic-shock|Cardiogenic shock|pump failure
+sudden-cardiac-death|Sudden cardiac death (cardiac arrest)|sudden cardiac death;cardiac arrest;sudden cardiac arrest;scd;sca;ventricular fibrillation;vf;sudden death
+vasovagal|Vasovagal syncope (simple faint)|vasovagal;vasovagal syncope;simple faint;faint;fainting;syncope;vasovagal faint;reflex syncope;neurocardiogenic syncope
+cirrhosis|Liver cirrhosis|cirrhosis;liver disease;chronic liver disease;liver failure;alcoholic liver disease
+nephrotic|Nephrotic syndrome|nephrotic;glomerulonephritis
+ckd|Chronic kidney disease|ckd;chronic renal failure;chronic kidney failure;uremia
+jia|Juvenile idiopathic arthritis|jia;juvenile arthritis;juvenile rheumatoid arthritis;stills disease
+reactive-arthritis|Reactive arthritis|reiter syndrome;post streptococcal reactive arthritis
+lyme|Lyme disease|lyme;lyme arthritis;lyme carditis
+tics|Tic disorder|tics;tic;tourette;tourettes;tourette syndrome;tourettes syndrome
+adhd|ADHD|attention deficit disorder;attention deficit hyperactivity disorder;hyperactivity
+sle|Lupus|sle;systemic lupus;systemic lupus erythematosus
+laryngeal-cancer|Cancer of the throat or larynx|laryngeal cancer;throat cancer;larynx cancer
+choking|Choking|airway obstruction;foreign body
 depression|Depression|major depression;major depressive disorder;mdd
 cfs|Chronic fatigue syndrome|cfs;me cfs
 `;
@@ -130,6 +190,7 @@ export const nameOf = id => DIAGNOSES.find(d => d.id === id)?.name || id;
 const FILLER = /\b(acute|a|an|the|likely|probable|possible|suspected|most|maybe|query|rule out|ro)\b/g;
 const flat = s => s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/['’]s\b/g, 's').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const plain = s => flat(s).replace(FILLER, ' ').replace(/\s+/g, ' ').trim() || flat(s);
+const EXACT = DIAGNOSES.flatMap(d => [d.name, ...d.also].map(n => [flat(n), d.id])); // "acute" matters in a few names
 const NAMES = DIAGNOSES.flatMap(d => [d.name, ...(d.name.match(/\((.*?)\)/) || []).slice(1), ...d.also].map(n => [plain(n), d.id]));
 function apart(a, b) { // how many letters differ
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -139,6 +200,7 @@ function apart(a, b) { // how many letters differ
 // The diagnosis a player means, in any common wording or with a slip in the spelling. null if it is not one we know.
 export function recognize(text) {
   const t = plain(text || ''); if (!t) return null;
+  const exact = EXACT.find(([n]) => n === flat(text)); if (exact) return exact[1];
   const same = NAMES.find(([n]) => n === t); if (same) return same[1];
   const close = NAMES.filter(([n]) => n.length > 5).map(([n, id]) => ({ id, d: apart(t, n), max: n.length > 9 ? 2 : 1 })).filter(c => c.d <= c.max).sort((a, b) => a.d - b.d);
   if (close.length && !close.some(c => c.d === close[0].d && c.id !== close[0].id)) return close[0].id;

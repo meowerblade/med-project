@@ -9,14 +9,15 @@ export function makeLog(interview) {
   const log = { get open() { return !box.hidden; } };
   log.show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', on); };
 
-  for (const s of interview().rec.form) {
+  log.build = () => { body.replaceChildren(); nav.replaceChildren(); parts.clear(); for (const s of interview().rec.form) section(s); }; // for another patient
+  const section = s => {
     const d = el('details'), head = el('summary'), state = el('span', '', 'state'), dl = el('dl'), chip = el('button', s.short);
     head.append(el('span', s.title), state); d.append(head, dl); d.open = s.id === 'pc'; body.append(d);
     chip.type = 'button'; chip.title = s.title; nav.append(chip);
     chip.onclick = () => { d.open = true; body.scrollTop = d.offsetTop - body.offsetTop; };
     const part = { d, state, dl, chip, mine: false }; parts.set(s.id, part);
     head.addEventListener('click', () => { part.mine = true; }); // opened or closed by hand: leave it that way
-  }
+  };
 
   const entry = (n, turn) => {
     const e = el('div', '', `entry${n.turn === turn ? ' new' : ''}`), [word, cls] = SIGN[n.sign] || [];
@@ -44,6 +45,6 @@ export function makeLog(interview) {
   btn.onmousedown = e => e.preventDefault();
   btn.onclick = () => log.show(!log.open);
   $('logclose').onclick = () => log.show(false);
-  log.update();
+  log.build(); log.update();
   return log;
 }

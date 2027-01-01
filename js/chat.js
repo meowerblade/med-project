@@ -5,6 +5,8 @@
 // The case describes the person in `person` (all optional):
 //   manner   friendly, impatient, anxious, confused or humorous    about    who he is, in a few words, for Claude
 //   life     [pattern, answer] rows: his tastes, family, home. The first match wins, before any medical topic.
+//   body     his, her: someone else speaks for the patient, such as a parent. Left out: my
+//   late     true: the case's topics come before small talk about body parts
 //   own      body parts that the case has an answer for            unknown  what he says to general knowledge questions
 const MANNER = {
   friendly: { no: ['', '', ' Why do you ask?'], taste: ['', '', ' How about you?'], odd: [" That's a new one.", ' You do ask some questions, doctor.'], again: ['Same as before, doctor. ', 'Like I said. '] },
@@ -33,7 +35,7 @@ const DENY = [
 
 // May be about the illness, so he must not guess.
 const CLINICAL = /\b(chest|pains?|discomfort|pressure|tight\w*|symptoms?|medic\w*|drugs?|pills?|tablets?|dose|heart\w*|breath\w*|blood|episodes?|attacks?|it|this|that|they|these|condition|disease|illness|sick|diagnos\w*|treat\w*|hospital|doctors?|surg\w*|test|tests|scan|x ray|hurts?|stop|worse|better|severe|sweat\w*|exert\w*)\b/;
-const NOT_SILLY = /knife|weight|elephant|band|burn|stab|squeez|pressure|fist|rock|brick|stone|heav|tight|cramp|needle|ache|heart|pull|muscle|shock|ton\b|someone|something|sharp|dull|before|usual/;
+const NOT_SILLY = /knife|weight|elephant|band|burn|stab|squeez|pressure|fist|rock|brick|stone|heav|tight|cramp|needle|ache|heart|pull|muscle|shock|ton\b|someone|something|sharp|dull|before|usual|tear|rip|drum|flutter|thump|faint|pass/;
 
 const ASK = /^(what|when|where|who|why|how|which|whose|do|does|did|are|is|am|was|were|have|has|had|can|could|would|will|should|shall|any|tell|describe|show)\b/;
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
@@ -77,7 +79,7 @@ const ANYONE = [
 ];
 
 export function makeChat(kase, tidy) {
-  const me = kase.person || {}, ways = MANNER[me.manner] || { };
+  const me = kase.person || {}, my = me.body || 'my', ways = MANNER[me.manner] || { };
   // One answer per question, so asking again gives the same one.
   const line = (t, options, kind) => { const o = pick(options, t); return pick(ways.open || [''], `${t}o`) + (typeof o === 'function' ? o() : o) + (kind ? pick(ways[kind] || (kind === 'taste' && ways.chat) || [''], `${t}k`) : ''); };
   const from = (rows, t) => { const r = rows.find(r => r[0].test(t)); return r && { say: line(t, r[1], r[3]), mood: r[3] ? 'warm' : 'calm' }; };
@@ -93,7 +95,7 @@ export function makeChat(kase, tidy) {
     const part = PARTS.exec(t)?.[1];
     if (part && FEEL.test(t.replace(part, '')) && !me.own?.test(part) && !/\b(the (pain|pressure|discomfort|feeling)|it|go|goes|going|spread\w*|radiat\w*|travel\w*|move|moves|point|show|put|chest|arms?|jaw|back pain|legs?|ankles?|calf|calves|stomach|swallow\w*)\b/.test(t) && !(part === 'throat' && /burn/.test(t)) && !(part === 'skin')) {
       const many = MANY.test(part), sore = part === 'throat';
-      return { say: line(t, [`No, my ${part} ${many ? 'are' : 'is'} fine.`, `No, nothing wrong with my ${part}.`, `My ${part}? No, no trouble there.`], 'no'), mood: 'calm', note: sore ? ['ros.ent', 'Sore throat'] : null };
+      return { say: line(t, [`No, ${my} ${part} ${many ? 'are' : 'is'} fine.`, `No, nothing wrong with ${my} ${part}.`, `${cap(my)} ${part}? No, no trouble there.`], 'no'), mood: 'calm', part: true, note: sore ? ['ros.ent', 'Sore throat'] : null };
     }
     return null;
   }

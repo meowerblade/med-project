@@ -28,6 +28,7 @@ export async function makePatient(scene, data, { x, z, ry }) {
   });
   const place = new THREE.Group(); place.position.set(x, 0, z); place.rotation.y = ry; place.add(root); scene.add(place);
 
+  const stand = Object.fromEntries(Object.entries(bones).map(([n, b]) => [n, b.quaternion.clone()])); // the model as made: standing
   const mix = new THREE.AnimationMixer(root), upper = id => UPPER.test(id);
   const play = clip => { const a = mix.clipAction(clip); a.play(); return a; };
   play(readClip('sit', data.clips.sit_chair_idle, id => !upper(id)));
@@ -67,7 +68,7 @@ export async function makePatient(scene, data, { x, z, ry }) {
     for (const b of [...ARM, ...CURL]) bones[b].quaternion.copy(before[b].slerp(bones[b].quaternion, k));
   };
 
-  const s = { place, bones, mood: 'calm', voiced: false, thinking: false, saying: '', at: 0, chest: 0, curl: 1.0, spot: new THREE.Vector3(-0.1, 1.0, 0.2) };
+  const s = { place, bones, stand, swing, pose: null, mood: 'calm', voiced: false, thinking: false, saying: '', at: 0, chest: 0, curl: 1.0, spot: new THREE.Vector3(-0.1, 1.0, 0.2) };
   let t = 0, talk = 0, hold = 0, blink = 2, look = 0, tilt = 0, hand = 0;
   // Say text: the mouth follows its letters and the hands move. gesture 'chest' brings a fist to the breastbone.
   s.say = (text, { mood = 'calm', gesture } = {}) => { s.saying = text; s.at = 0; s.mood = mood; if (gesture === 'chest') s.chest = 3.6; };
@@ -79,7 +80,7 @@ export async function makePatient(scene, data, { x, z, ry }) {
       hold = 0.5; } else hold -= dt;
     talk += ((hold > 0 ? 1 : 0) - talk) * (1 - Math.exp(-4 * dt));
     chat.setEffectiveWeight(talk * 0.75); rest.setEffectiveWeight(1 - talk * 0.75);
-    mix.update(dt); root.updateMatrixWorld(true);
+    mix.update(dt); place.updateMatrixWorld(true); s.pose?.(); // pose: while he walks in, js/arrival.js moves the body
 
     // head and neck turn toward the doctor, as far as a neck comfortably goes
     const h = bones.Head.getWorldPosition(A), d = B.copy(eye).sub(h).applyQuaternion(q.copy(place.quaternion).invert());

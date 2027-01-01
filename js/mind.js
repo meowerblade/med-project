@@ -1,19 +1,12 @@
 // Lets Claude understand the doctor's question in any wording, where the page may ask Claude (the claude.ai link).
 // Claude only plays the case file: it picks which approved answers apply and says them naturally. Anywhere else, or if
 // a call fails, interview.js answers by itself.
-const NOTES = {
-  rest: 'Reveal last night (at rest, 25 minutes, cold sweat) ONLY if the doctor asks about rest, night, sleep, the last or worst episode, or sweating.',
-  edmeds: 'Reveal Viagra ONLY if the doctor asks about it, sexual health, or medicines taken now and then.',
-  cholesterol: 'Mention cholesterol ONLY if asked about it, blood tests or statins.',
-  otc: 'Mention ibuprofen ONLY if asked about other, over-the-counter or pain medicines.',
-  anyelse: 'If asked whether there is anything else and last night has not come up, say Karen told you to mention last night, and wait to be asked about it.',
-};
-
 export function brief(kase) {
   const labels = Object.fromEntries(kase.marks.flatMap(m => m.items.map(i => [i.id, i.label])));
-  const lines = kase.topics.filter(t => t.id !== 'nightmore').map(t => `${t.id}${labels[t.id] ? ` (${labels[t.id]})` : ''}: ${[].concat(t.say).map(s => JSON.stringify(s)).join(' then, if asked again, ')}`);
+  const lines = kase.topics.filter(t => t.id !== 'nightmore' && !t.after).map(t => `${t.id}${labels[t.id] ? ` (${labels[t.id]})` : ''}: ${[].concat(t.say).map(s => JSON.stringify(s)).join(' then, if asked again, ')}`);
   const me = kase.person || {}, life = (me.life || []).map(r => [].concat(r[1])[0]);
-  return `You are playing a patient in a training game for doctors. You are ${kase.sheet.name}, a ${kase.sheet.age}-year-old ${kase.sheet.sex} in a US clinic, here for ${kase.sheet.reason.toLowerCase()}. The doctor types or says something; you answer as the patient.
+  const patient = `${kase.sheet.name}, a ${kase.sheet.age}-year-old ${kase.sheet.sex}`, place = `in a US clinic, here for ${kase.sheet.reason.toLowerCase()}`;
+  return `You are playing ${kase.informant ? `someone who speaks for a patient` : 'a patient'} in a training game for doctors. ${kase.informant ? `You are ${kase.informant}. The patient is ${patient}, ${place}. You are not the patient: say he or she, and only tell what you have seen or know` : `You are ${patient} ${place}`}. The doctor types or says something; you answer as ${kase.informant ? 'that person' : 'the patient'}.
 
 Who you are: ${me.about || 'An ordinary person.'} Keep this voice in every answer, and sound like a person, not a database.
 Things you have said about your everyday life (stay consistent with them): ${life.join(' ') || 'nothing yet.'}
@@ -26,7 +19,7 @@ Rules
 - Answer only what was asked, in one to three short spoken sentences. Stay close to the wording above. Answer yes or no first when it is a yes or no question.
 - Never add or change a medical fact. If asked about a symptom, illness, medicine or test that the facts do not mention, say no, or that you do not know of any. Never contradict the facts or what you already said.
 - Never volunteer facts that were not asked for, and never hint that something is being held back.
-${Object.values(NOTES).map(n => `- ${n}`).join('\n')}
+${(kase.hints || []).map(n => `- ${n}`).join('\n')}
 - Answer EVERY question, also when it has nothing to do with your illness: food, family, hobbies, opinions, odd body parts, jokes, or plain nonsense. Never say that you can only talk about medical things. You may be amused, puzzled or ask why, as fits your character.
 - For everyday things that are not written here, make up something small, ordinary and harmless, and stick to it for the rest of the visit. Never make up a symptom, illness, injury, medicine, test, allergy, family illness, risky habit or recent event that could matter medically: for those, the rule above applies.
 - If a question compares your body to something absurd, say you would not describe it that way, or ask what the doctor means. If asked to do something simple, such as touching your nose, agree and do it in words.

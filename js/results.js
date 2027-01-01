@@ -60,7 +60,7 @@ const VERDICT = {
   unrelated: ['✗', 'Does not fit this history.'], unknown: ['–', 'Not recognized, so it earned nothing.'], repeat: ['–', 'Counted once already.'],
 };
 
-export function results(kase, iv, picks, again) {
+export function results(kase, iv, picks, again, choose) {
   const s = iv.state, { dx, lesson } = kase, info = scoreInfo(kase, s.notes), d = scoreDiagnosis(kase, picks), m = el('main');
   const one = n => +n.toFixed(1), pts = i => `${one(i.points)} point${one(i.points) === 1 ? '' : 's'}`, pick = (group, got) => info.list.filter(i => i.group === group && i.got === got), bar = (name, n, max) => { const b = el('progress'); b.max = max; b.value = n; b.setAttribute('aria-label', name); return add(el('div', '', 'bar'), el('span', name), b, el('strong', `${one(n)}/${one(max)}`)); };
   const n = s.log.length, min = Math.floor(s.seconds / 60);
@@ -103,6 +103,7 @@ export function results(kase, iv, picks, again) {
   }
   if (n) { const dl = el('dl'); for (const [q, a] of s.log) dl.append(el('dt', q), el('dd', a)); m.append(fold('Read the conversation', dl)); }
   if (lesson?.sources) { const src = el('p', 'Sources: '); lesson.sources.forEach(([name, url], i) => { const a = el('a', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; src.append(i ? ', ' : '', a); }); add(m, el('h2', 'Medical basis'), add(src, '.')); }
-  const b = el('button', 'Start again'); b.onclick = again; m.append(add(el('div', '', 'row'), b));
+  const b = el('button', choose ? 'Start again with this patient' : 'Start again', choose ? 'alt' : ''), next = el('button', 'Choose another patient'); b.onclick = again; next.onclick = choose;
+  m.append(add(el('div', '', 'row'), ...(choose ? [next] : []), b));
   return m;
 }

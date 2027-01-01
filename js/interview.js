@@ -23,7 +23,7 @@ const spell = t => t.split(' ').map(w => w.length < 5 || KNOWN.has(w) ? w : WORD
 const your = t => t.replace(/\b(you are|you|yor|yuor|yoru|youre|yours) (?=((full|first|last) )?(names?|age|date of birth|dob|birth ?da(y|te)|job|occupation|profession|wife|father|dad|mother|mom|parents|family|brothers?|sisters?|symptoms?|medications?|medicines?|appetite|diet|mood)\b)/g, 'your ');
 
 const QUESTION = /\?|^(what|when|where|who|why|how|which|do|does|did|are|is|was|were|have|has|had|can|could|would|will|any|tell|describe|show|and|so)\b/;
-const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')}, or ${a.at(-1)}`;
+const list = a => a.length < 3 ? a.join(' or ') : `${a.slice(0, -1).join(', ')}, or ${a.at(-1)}`;
 
 export function makeInterview(kase, saved) {
   // Plain data, so it can be stored and restored.
@@ -32,6 +32,9 @@ export function makeInterview(kase, saved) {
   const rec = makeRecord(kase, tidy), hear = (topics, text, say, free) => rec.hear(s.notes, s.log.length, topics.map(k => k.id), spell(tidy(text)), say, free); // the History Log
   const chat = makeChat(kase, tidy), aside = note => { if (note) rec.deny(s.notes, s.log.length, ...note); };
   const cover = t => { for (const id of t.covers || [t.id]) if (!s.covered.includes(id)) s.covered.push(id); };
+
+  // A greeting, with or without his name.
+  const HELLO = new RegExp(`^(hi|hello|hey|good (morning|afternoon|evening))\\b( there| again)?( (mr|mister|mrs|missus|ms|miss|sir|ma am|madam|${(kase.sheet?.called || ['dan', 'daniel', 'brooks']).join('|')}))*\\s*`);
 
   // Which topics a question asks about, in the order they come up in it.
   function match(text) {
@@ -42,7 +45,8 @@ export function makeInterview(kase, saved) {
       const at = Math.min(...k.ask.map(r => { const m = r.exec(t); return m ? m.index : Infinity; }));
       if (at < Infinity) hits.push({ k, at });
     }
-    const beaten = new Set(hits.flatMap(h => h.k.beats || [])); hits = hits.filter(h => !beaten.has(h.k.id));
+    const both = /\b(or|and)\b/.test(t); // "sweating with the chest pain?" is about sweating, "chest pain or sweating?" about both
+    const beaten = new Set(hits.flatMap(h => [...(h.k.beats || []), ...(both ? [] : h.k.gives || [])])); hits = hits.filter(h => !beaten.has(h.k.id));
     const solo = hits.find(h => h.k.solo); if (solo) hits = [solo];
     if (hits.some(h => !h.k.soft)) hits = hits.filter(h => !h.k.soft || h.k.id === 'greet');
     return hits.sort((a, b) => a.at - b.at).map(h => h.k);
@@ -65,8 +69,9 @@ export function makeInterview(kase, saved) {
     if (hard) { say = `Sorry, doctor, what does "${hard}" mean?`; mood = 'uneasy'; if (!s.jargon.some(j => j[0] === hard)) s.jargon.push([hard, kase.jargon[hard]]); }
     else {
       // Everyday and silly questions. A greeting in front of one is answered too.
-      const plain = your(t), hello = plain.replace(/^(hi|hello|hey|good (morning|afternoon|evening))\b( there| again)?( (mr|mister|dan|daniel|brooks|sir))*\s*/, ''), greeted = hello && hello !== plain;
+      const plain = your(t), hello = plain.replace(HELLO, ''), greeted = hello && hello !== plain;
       talk = chat.first(greeted ? hello : plain, text);
+      if (talk?.part && kase.person?.late && match(text).length) talk = null; // a topic knows more about his hands than small talk does
       if (!talk) {
         topics = match(text).slice(0, 5); if (topics[0]?.id === 'greet' && (topics.length > 1 || (greeted && QUESTION.test(hello)))) topics.shift();
         if (!topics.length) talk = chat.rest(greeted ? hello : plain, text);
