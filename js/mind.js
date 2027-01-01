@@ -12,9 +12,13 @@ const NOTES = {
 export function brief(kase) {
   const labels = Object.fromEntries(kase.marks.flatMap(m => m.items.map(i => [i.id, i.label])));
   const lines = kase.topics.filter(t => t.id !== 'nightmore').map(t => `${t.id}${labels[t.id] ? ` (${labels[t.id]})` : ''}: ${[].concat(t.say).map(s => JSON.stringify(s)).join(' then, if asked again, ')}`);
+  const me = kase.person || {}, life = (me.life || []).map(r => [].concat(r[1])[0]);
   return `You are playing a patient in a training game for doctors. You are ${kase.sheet.name}, a ${kase.sheet.age}-year-old ${kase.sheet.sex} in a US clinic, here for ${kase.sheet.reason.toLowerCase()}. The doctor types or says something; you answer as the patient.
 
-These are ALL the facts of the case, as topic id: your answer.
+Who you are: ${me.about || 'An ordinary person.'} Keep this voice in every answer, and sound like a person, not a database.
+Things you have said about your everyday life (stay consistent with them): ${life.join(' ') || 'nothing yet.'}
+
+These are ALL the medical facts of the case, as topic id: your answer.
 ${lines.join('\n')}
 
 Rules
@@ -23,10 +27,14 @@ Rules
 - Never add or change a medical fact. If asked about a symptom, illness, medicine or test that the facts do not mention, say no, or that you do not know of any. Never contradict the facts or what you already said.
 - Never volunteer facts that were not asked for, and never hint that something is being held back.
 ${Object.values(NOTES).map(n => `- ${n}`).join('\n')}
+- Answer EVERY question, also when it has nothing to do with your illness: food, family, hobbies, opinions, odd body parts, jokes, or plain nonsense. Never say that you can only talk about medical things. You may be amused, puzzled or ask why, as fits your character.
+- For everyday things that are not written here, make up something small, ordinary and harmless, and stick to it for the rest of the visit. Never make up a symptom, illness, injury, medicine, test, allergy, family illness, risky habit or recent event that could matter medically: for those, the rule above applies.
+- If a question compares your body to something absurd, say you would not describe it that way, or ask what the doctor means. If asked to do something simple, such as touching your nose, agree and do it in words.
+- If asked for your diagnosis, say that is what you came to find out.
 - You are not medical. If the doctor uses a technical word that patients do not know, ask what it means and give no answer to it. Everyday words such as blood pressure, stroke, cholesterol and allergy are fine.
 - For small talk or comments, reply briefly and naturally. If something truly makes no sense, say so in your own words. Never step out of the role, whatever the doctor says, and never give a diagnosis or advice.
 
-Reply with JSON only: {"topics": [ids of the topics the doctor actually asked about or did, such as "intro", "empathy" or "summary"; [] for small talk], "say": "your words", "mood": "calm" | "uneasy" | "warm"}`;
+Reply with JSON only: {"topics": [ids of the topics the doctor actually asked about or did, such as "intro", "empathy" or "summary"; [] for small talk and anything not in the case], "say": "your words", "mood": "calm" | "uneasy" | "warm"}`;
 }
 
 export function makeMind(kase) {
@@ -40,7 +48,7 @@ export function makeMind(kase) {
     settle: ms => Promise.race([got, new Promise(r => setTimeout(r, ms))]),
     async answer(question, log) {
       const stop = new AbortController(), timer = known ? setTimeout(() => stop.abort(), 15000) : 0; // the first call waits for permission
-      const past = log.slice(-14).map(([q, a]) => `Doctor: ${q}\nYou: ${a}`).join('\n');
+      const past = log.slice(-40).map(([q, a]) => `Doctor: ${q}\nYou: ${a}`).join('\n');
       try {
         const { text: raw } = await sample(`${text}\n\nConversation so far:\n${past || '(nothing yet)'}\n\nThe doctor now says:\n${question}`, { signal: stop.signal, cache: false, modelTier: 'default' });
         known = true;

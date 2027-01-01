@@ -26,6 +26,7 @@ Outside Claude, the patient answers from the written script and uses your comput
 - `js/cases/`: the medical content of each case
 - `tools/`: question tests and the script that prepares a patient model
 - `models/`: the original hand models and the licences, which must stay with the game
+- `js/chat.js`: everyday, odd and silly questions; who each patient is lives in `person` in the case file
 - `js/record.js`, `js/history-log.js`: the History Log, which writes down only what the patient has said
 
-After changing a case, run `node tools/test-questions.mjs`, `node tools/test-short-questions.mjs` and `node tools/test-record.mjs`. If you change what a patient says, update its rows in `record` too, or the History Log will miss it.
+After changing a case, run `node tools/test-questions.mjs`, `node tools/test-short-questions.mjs`, `node tools/test-record.mjs` and `node tools/test-chat.mjs`. If you change what a patient says, update its rows in `record` too, or the History Log will miss it.

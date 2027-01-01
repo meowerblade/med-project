@@ -19,6 +19,47 @@ export const sheet = {
   task: 'Take a full history. There is no time limit. Finish when you have what you need.',
 };
 
+// The person behind the case, for everyday questions; js/chat.js explains the fields. Nothing here may touch his illness.
+export const person = {
+  manner: 'friendly', own: /knee/,
+  about: 'Friendly and plain-spoken, with a dry sense of humor. Answers in short everyday sentences. Plays things down, but is uneasy about his chest because of his father.',
+  unknown: ["You're asking the wrong man, doctor.", "That's one for my wife. She's the reader."],
+  life: [
+    [/pregnan\w*|(have|your|last) periods?\b|menstru\w*|menopaus\w*/, 'No, doctor. That would surprise everybody.'],
+    [/how did you (get|come) here|did you (walk|drive) here/, 'I drove myself.'], [/who came with you|(come|here) alone/, 'Just me today.'],
+    [/how (was|is) your day|how is your morning/, 'Quiet, so far.'], [/shoe size/, 'Eleven.'], [/\bwear\w* .{0,8}glasses|glasses or/, 'Just for reading.'], [/\b(army|navy|military|veteran)\b/, 'No, I never served.'],
+    [/(million|lottery) |win the lottery/, 'Pay off the house and buy Karen a place by the ocean.'], [/\bfart\w*/, 'No more than the next man.'], [/why are you wearing|your (clothes|outfit|shirt)/, 'Karen laid it out this morning.'], [/(wife|karen) .{0,12}cook/, "Better than I do. That's not saying much."],
+    [/\bpizza\b/, 'Love it. Pepperoni, when Karen isn\'t looking.'],
+    [/(when|what time) did you (last )?eat|did you eat last$/, 'Breakfast this morning. Toast and coffee.'],
+    [/what (did|have) you (eat|eaten|have for)\b.{0,20}|for (dinner|supper|lunch)\b/, 'A sandwich at my desk, then takeout with Karen in the evening.'],
+    [/(tea|coffee) or (tea|coffee)/, 'Coffee, every time.'],
+    [/breakfast/, 'Toast and coffee, most days.'],
+    [/what did you do (yesterday|last night|today|on the weekend)/, 'Work, then home and the couch. Nothing exciting.'],
+    [/^(?!.*\b(my|in(side)? your|died|are you|scared|afraid)\b).*\b(pets?|dogs?|cats?(?! scan)|animals?|puppy|kitten)\b/, "We've got an old beagle, Max. He runs the house."],
+    [/favou?rite colou?r|colou?r do you (like|prefer)/, 'Blue, I suppose.'],
+    [/favou?rite (food|meal|dish|thing to eat)/, 'A good burger. I know, I know.'],
+    [/football|baseball|basketball|soccer|favou?rite (sport|team)|what team/, "I watch the football on Sundays. I haven't played since school."],
+    [/^(?!.*\b(long|recent\w*|hours?|pain|hurts?)\b).*\b(car|truck|drive|driving)\b/, 'I drive an old pickup. It still starts, most mornings.'],
+    [/\b(music|songs?|band|singer)\b/, 'Classic rock. Karen says I play it too loud.'],
+    [/^(?!.*\b(when|while|pain|happen\w*)\b).*\b(movies?|films?|tv shows?|watch (a lot of )?(tv|television)|favou?rite show|netflix)\b/, 'Westerns, mostly, and whatever game is on.'],
+    [/hobb(y|ies)|free time|spare time|for fun|^(?!.*(drink|alcohol|beer)).*\bdo .{0,15}weekends?\b/, "Fixing things in the garage. Things that weren't broken, Karen says."],
+    [/\b(books?|reading|newspaper)\b/, 'The paper, mostly. Karen is the reader.'],
+    [/where (were|was) you (born|raised)|where (are|do) you (come )?from|(grow|grew) up|home ?town|your childhood/, "A small town in Ohio. Nothing much happened there."],
+    [/vacation|holidays?\b/, 'Not for a while. Karen wants to see the ocean.'],
+    [/(your wife|karen) like$|did you meet|love your wife|how is (your wife|karen)/, "Karen? She's the organized one. She's the reason I'm here."],
+    [/how long .{0,15}married|anniversary/, 'Nearly thirty years.'],
+    [/(names? of|what are|how old are) .{0,8}(kids|children)|(kids|children)( s)? (names?|called)/, 'Mike and Laura, both in their twenties.'],
+    [/grand(kids|children|child|father|mother|son|daughter)/, 'No grandchildren yet. Karen keeps asking.'],
+    [/\b(school|college|university|degree|education)\b/, 'High school, then straight to work.'],
+    [/(like|enjoy|love|hate) your (job|work|boss)/, "It's all right. Good people, too much paperwork."],
+    [/how tall|your height/, 'About five foot ten.'], [/(left|right) ?handed/, 'Right-handed.'],
+    [/star sign|zodiac|horoscope/, 'Pisces, Karen tells me.'], [/\bcook\w*/, "I can work a grill. That's about it."],
+    [/teddy|stuffed animal/, 'Not since I was about five, doctor.'], [/\btie\b/, 'Karen picked it. I just wear it.'],
+    [/what languages?|speak (spanish|french|german|arabic|another)/, 'Just English, and a little Spanish from work.'],
+    [/about (yourself|your life)|^who are you$/, 'Not much to tell. I work too much, and I fix things that aren\'t broken.'],
+  ],
+};
+
 export const jargon = { // said back to the doctor: patients do not know these words
   dyspnea: 'shortness of breath', dyspnoea: 'shortness of breath', orthopnea: 'breathless lying flat', orthopnoea: 'breathless lying flat', pnd: 'waking up breathless', 'paroxysmal nocturnal': 'waking up breathless',
   diaphoresis: 'sweating', diaphoretic: 'sweating', syncope: 'fainting', presyncope: 'nearly fainting', hemoptysis: 'coughing up blood', haemoptysis: 'coughing up blood', melena: 'black stools', emesis: 'vomiting',
@@ -33,7 +74,7 @@ export const topics = [
   { id: 'intro', ask: [/\b(i am|my name is|this is|it is) (dr|doctor)\b/, /\bmy name is\b/, /\bi am (the|your|a|one of the) .{0,20}(doctor|physician|gp)\b/, /\bi will be (looking after|seeing|taking care of) you/], say: ['Nice to meet you, doctor.'], mood: 'warm', beats: ['greet'] },
   { id: 'name', ask: [/your (full |first |last )?names?\b/, /what (should|can|may|do) i call you/, /\bare you (mr |mister )?(daniel|brooks)/, /\b(confirm|check|verify) (your )?(name|identity|who)/], say: 'Daniel Brooks. Dan is fine.', covers: ['identity'], mood: 'warm' },
   { id: 'dob', ask: [/date of birth|birth ?da(y|te)|\bdob\b|when were you born/, /how old are you|your age\b|what age are you/], say: `March 14, ${born}. I'm ${AGE}.`, covers: ['identity'] },
-  { id: 'howru', ask: [/^are you (ok|okay|all right|alright|fine)$/, /how are you( doing| feeling)?( today)?$/, /how have you been( feeling)?$/], say: "I've been better, to be honest.", covers: [], soft: true },
+  { id: 'howru', ask: [/^are you (ok|okay|all right|alright|fine)$/, /how are you( doing| feeling)?( today)?$/, /how have you been( feeling)?$/, /how (is it|are things) going|how is life|how are things$/], say: "I've been better, to be honest.", covers: [], soft: true },
   { id: 'consent', ask: [/(is that|that) (ok|okay|alright|all right)( with you)?|do you mind if|may i ask|can i ask you (some|a few)|i (would like|am going|want) to ask you (some|a few)/], say: 'Sure, go ahead.', covers: [], soft: true },
   { id: 'open', ask: [/^(what is|tell me) your (problem|complaint|trouble)|complain(ing)? (of|about)|^what hurts|^(chest )?(pain|discomfort)$/, /what (brings|brought|has brought) you/, /how (can|may) i help/, /what can i (do|help)/, /what (seems to be|is) the (problem|matter|trouble|issue)|what.{0,6} been going on|is going on$/, /what is (wrong|going on|bothering you|troubling you)/, /why (are you here|have you come|did you come|you came)/, /(reason for|purpose of) (your|the|this) visit/, /what (made|makes) you come/, /chief complaint|tell me why you/, /what happened$/], group: 'pain', mood: 'uneasy', beats: ['worse', 'onset'],
     say: "I've been getting this discomfort in my chest, on and off. My wife finally made me come in." },
@@ -84,7 +125,8 @@ export const topics = [
   { id: 'positional', ask: [/(position|positions|posture|lean\w*|lying (down|flat|on)|lie (down|flat)|bend\w*|mov(e|ing) (your|around|certain|a certain)|chang\w+ position)/], not: /breath|pillow|heartburn/, no: 'change with position', beats: ['worse', 'better', 'pattern', 'rest'], say: "No, it's the same whether I sit, lie down or lean forward." },
   { id: 'tender', ask: [/(press\w*|push\w*|touch\w*|tender\w*|sore\w*)( on| to| over| it| when| there| your|$)/], not: /pressure/, no: 'soreness when I press on it', beats: ['worse', 'site'], say: "No, it doesn't hurt when I press on it." },
   { id: 'injury', ask: [/injur\w*|trauma|hit your|\bfall(en)?\b|\bfell\b|accident|pull\w* a muscle|strain\w*|hurt yourself|blow to/], no: 'injury', say: 'No, no injury.' },
-  { id: 'reflux', ask: [/heart ?burn|reflux|indigestion|\bgerd\b|acid|sour taste|after (eating|a meal|meals|food|spicy|you eat)|(related|relation|anything) to (food|eating|meals)|burp\w*|belch\w*|swallow\w*/], group: 'pain', beats: ['character', 'worse'], say: 'I get heartburn now and then after spicy food, but that\'s a burn in my throat. This is different. And no trouble swallowing.' },
+  { id: 'knee', ask: [/\bknees?\b|joint (pains?|aches?|problems?|trouble)|arthritis|painful joints|joints (hurt|ache)/], not: /chest/, covers: [], say: 'My knee aches some days. Nothing new, and the rest of my joints are fine.' },
+  { id: 'reflux', ask: [/spicy|burn\w* in your throat|throat burn/, /heart ?burn|reflux|indigestion|\bgerd\b|acid|sour taste|after (eating|a meal|meals|food|spicy|you eat)|(related|relation|anything) to (food|eating|meals)|burp\w*|belch\w*|swallow\w*/], group: 'pain', beats: ['character', 'worse'], say: 'I get heartburn now and then after spicy food, but that\'s a burn in my throat. This is different. And no trouble swallowing.' },
 
   // ---------- heart failure, lungs, clots, infection ----------
   { id: 'orthopnea', ask: [/how many pillows|pillows?|breath\w* .{0,20}(lying|lie|flat|bed|sleep)|(lying|lie) (down |flat ).{0,25}breath/, /wak\w+ .{0,20}(breath|gasping|short of|air)/, /sleep flat/], no: 'trouble breathing lying flat', beats: ['breath', 'positional', 'rest', 'pleuritic', 'sleep'], say: 'No, one pillow, and I don\'t wake up short of breath.' },
@@ -97,7 +139,7 @@ export const topics = [
   // ---------- general review ----------
   { id: 'fatigue', ask: [/tired\w*|fatigue\w*|energy|exhaust\w*|worn out/], say: "I've been more tired than usual these last couple of weeks.", covers: ['general'] },
   { id: 'weight', ask: [/weight|appetite|eating (ok|okay|well|normally|less)/], say: 'My appetite is fine. My weight is about 215, and it hasn\'t changed lately.', covers: ['general'] },
-  { id: 'gi', ask: [/stool|bowel|\bpoop\b|black .{0,8}(stool|poop)|tarry|blood in your|diarrh\w*|constipat\w*|(belly|stomach|abdom\w*|tummy) (pain|ache|problem|issue)|bleed\w*|ulcers?\b|bruis\w*/], no: 'stomach ulcers, bleeding or black stools', say: 'No, never had an ulcer or any bleeding, and my stools are normal.', covers: ['bleeding'] },
+  { id: 'gi', ask: [/stool|bowel|\bpoop\b|black .{0,8}(stool|poop)|tarry|blood in your|diarrh\w*|constipat\w*|(belly|stomach|abdom\w*|tummy) (pain|ache|problem|issue)|bleed\w*|ulcers?\b|bruis\w*/], not: /nose/, no: 'stomach ulcers, bleeding or black stools', say: 'No, never had an ulcer or any bleeding, and my stools are normal.', covers: ['bleeding'] },
   { id: 'urine', ask: [/urin\w*|\bpee(ing)?\b|water ?works|bathroom at night|prostate/], no: 'trouble passing urine', say: 'No, no trouble there.', covers: ['general'] },
   { id: 'neuro', ask: [/headaches?|vision|eyesight|(weak|numb)(ness)?\b|speech|tingling/], no: 'headaches, weakness or vision problems', say: 'No headaches, no weakness, and my vision is fine.', covers: ['general'] },
   { id: 'mood', ask: [/depress\w*|anxi\w*|your mood|panic|feeling (down|low)|mental health/], no: 'depression or panic attacks', say: 'No, I\'ve never had panic attacks or depression. I\'m a bit worried about this, that\'s all.', covers: ['general'] },
@@ -114,7 +156,7 @@ export const topics = [
   { id: 'stroke', ask: [/\bstrokes?\b|\btia\b|mini stroke/], not: /family|father|mother|parents?|relatives?/, no: 'stroke', covers: ['vascular'], say: 'No, never had a stroke.' },
   { id: 'clots', ask: [/(blood )?clots?\b|pulmonary embol\w*|clotting/], not: /family|father|mother/, no: 'blood clots', covers: ['clotrisk'], say: 'No, never had a blood clot.' },
   { id: 'organs', ask: [/kidney\w*|liver|asthma|\bcopd\b|lung (disease|problems?|condition)|emphysema|thyroid|cancer/], not: /family|father|mother|parents?/, no: 'kidney, lung, liver or thyroid problems, or cancer', covers: ['vascular'], say: 'No, nothing like that.' },
-  { id: 'surgery', ask: [/surger\w*|surgical|operat(ion|ions|ed)\b|procedures?|under the knife/, /hospital(ized|ised|ization|s)?\b|admitted|\ber\b visit/], not: /recent|need|go to|send|going to/, say: 'Just my appendix, when I was 19. Never been in the hospital besides that.' },
+  { id: 'surgery', ask: [/appendi\w*/, /surger\w*|surgical|operat(ion|ions|ed)\b|procedures?|under the knife/, /hospital(ized|ised|ization|s)?\b|admitted|\ber\b visit/], not: /recent|need|go to|send|going to/, say: 'Just my appendix, when I was 19. Never been in the hospital besides that.' },
 
   // ---------- medicines ----------
   { id: 'meds', ask: [/(medication|medicine|med|drug|pill|tablet|prescription)s?\b.{0,30}/, /(what|anything) (do|are) you (take|taking)|do you take anything|are you on anything|on any (treatment|regular)/], not: /recreational|street|illicit|illegal|allerg|abuse|over the counter|miss|skip|forget|every day|regularly|viagra|erect|sexual|blood thinner|your wife/, group: 'meds',
@@ -276,6 +318,7 @@ export const record = [
   ['surgery', 'pmh.admissions', '', 'Only for his appendix', '', /never been in the hospital/],
   ['clotrisk', 'psh.ops', '-', 'Recent surgery', '', /recent surgery/, { extra: true }],
   ['clotrisk', 'social.travel', '-', 'Long trips', '', /long trips/],
+  ['knee', 'ros.msk', '+', 'Knee trouble', 'aches some days, nothing new', /knee aches/],
   // medicines
   ['meds', 'drugs.current', '', 'Lisinopril', 'for his blood pressure', /lisinopril/],
   ['meds', 'drugs.dose', '', 'Lisinopril', '20 mg', /20 (milligrams|mg)/],

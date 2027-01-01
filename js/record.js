@@ -47,6 +47,9 @@ export function makeRecord(kase, tidy) {
     if (unclear) n.unclear = unclear;
   }
 
+  // Something the case does not mention, asked about by name and denied.
+  const deny = (notes, turn, place, label) => put(notes, turn, place, '-', label, '');
+
   // Writes down what one reply revealed. `free`: he answered in words that are not in the case file.
   function hear(notes, turn, topics, question, say, free) {
     const q = tidy(question), a = tidy(say);
@@ -70,5 +73,5 @@ export function makeRecord(kase, tidy) {
       return { id: s.id, title: s.title, done, all: areas.length, status: areas.length && done === areas.length ? 'Complete' : any ? 'Partially explored' : 'Not explored' };
     });
   }
-  return { form, rows, hear, progress, has: p => used.has(p) };
+  return { form, rows, hear, deny, progress, has: p => used.has(p) };
 }
