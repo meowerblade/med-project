@@ -13,7 +13,32 @@ export function makeVisit(kase, ctl, canvas, patient) {
   $('pname').textContent = `${sheet.name}, ${sheet.age}`;
   $('preason').textContent = `Reason for visit: ${sheet.reason.toLowerCase()}.`;
   $('ptask').textContent = sheet.task;
-  for (const [k, v] of sheet.vitals) { const r = el('tr'); r.append(el('td', k), el('td', v)); $('vitals').append(r); }
+  const fill = (table, rows) => table.replaceChildren(...rows.map(([k, v]) => { const r = el('tr'); r.append(el('td', k), el('td', v)); return r; }));
+  fill($('vitals'), sheet.vitals);
+
+  // ---------- Personal Info and Vitals: one panel, filled from the case. It never touches the conversation. ----------
+  const card = $('card'), tabs = [[$('info'), sheet.personal], [$('signs'), sheet.vitals]];
+  let open = null; // the button whose panel is showing
+  const show = b => {
+    open = b; card.hidden = !b;
+    for (const [t, rows] of tabs) { t.setAttribute('aria-expanded', t === b); if (t === b) { $('cardname').textContent = t.textContent; fill($('cardrows'), rows); card.scrollTop = 0; } }
+  };
+  for (const [b, rows] of tabs) {
+    b.hidden = !rows?.length;
+    b.onmousedown = e => e.preventDefault(); // the cursor stays in the question box
+    b.onclick = () => show(open === b ? null : b);
+  }
+  // A click outside closes it. On the room that is all it does, so the doctor does not leave the conversation.
+  addEventListener('pointerdown', e => {
+    if (!open || card.contains(e.target) || tabs.some(([b]) => b.contains(e.target))) return;
+    show(null);
+    if (e.target === canvas) { e.stopPropagation(); canvas.addEventListener('mousedown', m => m.preventDefault(), { once: true }); }
+  }, true);
+  addEventListener('keydown', e => { if (open && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); show(null); } }, true);
+
+  // How much of the screen the chat takes up, so the panel can sit above it.
+  const measure = () => document.documentElement.style.setProperty('--chat', `${$('chat').hidden ? 0 : Math.round(innerHeight - $('chat').getBoundingClientRect().top)}px`);
+  new ResizeObserver(measure).observe($('chat')); addEventListener('resize', measure);
 
   const mind = makeMind(kase), voice = makeVoice($('voice'));
   const v = { get talking() { return talking; } };
@@ -29,7 +54,7 @@ export function makeVisit(kase, ctl, canvas, patient) {
   addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !talking && ctl.on) { e.preventDefault(); v.talk(); } });
   $('talk').onclick = v.talk;
   // On a tablet, keep the box above the on-screen keyboard.
-  const vv = window.visualViewport, lift = () => { $('chat').style.bottom = `${20 + Math.max(0, innerHeight - vv.height - vv.offsetTop)}px`; };
+  const vv = window.visualViewport, lift = () => { $('chat').style.bottom = `${20 + Math.max(0, innerHeight - vv.height - vv.offsetTop)}px`; measure(); };
   vv?.addEventListener('resize', lift); vv?.addEventListener('scroll', lift);
 
   $('ask').onsubmit = e => {
@@ -61,7 +86,7 @@ export function makeVisit(kase, ctl, canvas, patient) {
 
   // ---------- the mark sheet ----------
   function finish() {
-    done = true; voice.stop(); if (patient()) { patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
+    done = true; show(null); voice.stop(); if (patient()) { patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
     const r = iv.result(), s = iv.state, m = el('main'), box = $('sheet'), min = Math.floor(s.seconds / 60), n = s.log.length;
     m.append(el('h1', `You covered ${r.keysGot} of ${r.keys} key points`));
     m.append(el('p', `${r.allGot} of ${r.all} points in total, with ${n} question${n === 1 ? '' : 's'} or statement${n === 1 ? '' : 's'} in ${min < 1 ? 'under a minute' : `${min} minute${min === 1 ? '' : 's'}`}.`, 'big'));

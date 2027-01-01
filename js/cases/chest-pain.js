@@ -13,7 +13,9 @@ const born = today.getFullYear() - AGE - (had ? 0 : 1);
 
 export const sheet = {
   name: 'Mr. Daniel Brooks', short: 'Mr. Brooks', age: AGE, sex: 'man', reason: 'Chest discomfort',
-  vitals: [['Blood pressure', '152/94 mmHg'], ['Heart rate', '84, regular'], ['Breathing rate', '16'], ['Temperature', '98.2 °F (36.8 °C)'], ['Oxygen', '97% on room air'], ['BMI', '31']],
+  // The Personal Info and Vitals panels show these rows as they are. Add a row, such as ['Address', '...'], and it appears.
+  personal: [['Full name', 'Daniel Brooks'], ['Age', `${AGE}`], ['Sex', 'Male'], ['Occupation', 'Operations manager at a warehouse'], ['Marital status', 'Married']],
+  vitals: [['Blood pressure (BP)', '152/94 mmHg'], ['Heart rate (HR)', '84, regular'], ['Respiratory rate (RR)', '16'], ['Temperature', '98.2 °F (36.8 °C)'], ['Oxygen saturation (SpO2)', '97% on room air'], ['Pain score', 'Not recorded'], ['BMI', '31']],
   task: 'Take a full history. There is no time limit. Finish when you have what you need.',
 };
 

@@ -20,11 +20,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #name{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#2a1d14e6;padding:6px 14px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #act{position:fixed;left:50%;bottom:36px;transform:translateX(-50%)}
 #hang{position:fixed;right:16px;top:68px;min-height:44px;padding:0 16px;font-size:15px;background:#2a1d14b3;color:#fff}
-#hint{max-width:calc(100vw - 260px);position:fixed;left:16px;top:14px;background:#2a1d14b3;padding:6px 12px;border-radius:6px;font-size:14px;pointer-events:none}
+#hint{max-width:calc(100vw - 260px);position:fixed;left:16px;top:68px;background:#2a1d14b3;padding:6px 12px;border-radius:6px;font-size:14px;pointer-events:none}
 #stick{position:fixed;left:32px;bottom:40px;width:120px;height:120px;border-radius:50%;border:2px solid #fffc;background:#2a1d1466;pointer-events:none}
 #stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#fffd}
-#visit{position:fixed;right:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-#visit button{min-height:44px;padding:0 16px;font-size:15px;background:#2a1d14d9;color:#fff}#voice{min-height:44px;padding:0 10px;font:700 15px Figtree,system-ui,sans-serif;border:0;border-radius:8px;background:#2a1d14d9;color:#fff}#visit #talk{background:#ee5f78;color:#260a10}
+#visit{position:fixed;left:16px;right:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}#visit button,#visit select{pointer-events:auto}#facts{display:flex;gap:8px;margin-right:auto}
+#visit button{min-height:44px;padding:0 16px;font-size:15px;background:#2a1d14d9;color:#fff}#voice{min-height:44px;padding:0 10px;font:700 15px Figtree,system-ui,sans-serif;border:0;border-radius:8px;background:#2a1d14d9;color:#fff}#visit #talk,#visit [aria-expanded=true]{background:#ee5f78;color:#260a10}
+#card{position:fixed;left:16px;top:68px;width:min(360px,calc(100vw - 32px));max-height:max(140px,calc(100vh - 260px));overflow:auto;background:#2a1d14f0;border-radius:12px;padding:12px 16px 14px}#card h2{font-size:18px;margin:0 0 6px}#card table{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));column-gap:28px}#card tr{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-top:1px solid #8b705c66;font-size:15px}#card td{padding:0;color:#e2cdbb}#card td+td{color:#fff;font-weight:700;text-align:right}
 #chat{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:#2a1d14f0;border-radius:12px;padding:14px 16px}
 #you{color:#e2cdbb;font-size:15px;margin:0 0 4px;max-width:none}#said{font-size:20px;line-height:1.4;margin:0 0 12px;max-width:none;min-height:28px;max-height:26vh;overflow:auto;user-select:text;-webkit-user-select:text}
 #chat form{display:flex;gap:8px}#q{flex:1;min-width:0;min-height:48px;font:500 17px Figtree,system-ui,sans-serif;padding:0 14px;border-radius:8px;border:2px solid #8b705c;background:#fff;color:#241811}#q:focus{outline:3px solid #ee5f78;outline-offset:1px}#q::placeholder{color:#75614f}
@@ -38,6 +39,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #sheet details{margin-top:18px}#sheet summary{cursor:pointer;font-weight:700;min-height:44px;line-height:44px}#sheet dt{font-weight:700;margin-top:10px}#sheet dd{margin:0}
 #sheet .row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}#sheet button.alt{background:#e5dacb;color:#2a1d14}
 .talk #dot,.talk #name,.talk #act,.talk #hang,.talk #stick,.talk #hint{display:none!important}
+/* On narrower screens the panel sits just above the chat, below his face. --chat is set in visit.js. */
+@media (max-width:1000px){#card{top:auto;left:12px;right:12px;bottom:calc(var(--chat,0px) + 10px);width:auto;max-width:760px;margin:auto;max-height:max(120px,calc(100vh - var(--chat,0px) - 84px))}}
+@media (max-width:640px){#facts{width:100%}#visit button,#voice{padding:0 12px}#hang,#hint{top:120px}}
 [hidden]{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -45,8 +49,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <canvas id="view" tabindex="0" aria-label="3D exam room"></canvas>
 <div id="dot" hidden></div><div id="name" role="status" hidden></div>
 <button id="act" hidden></button><button id="hang" hidden>Hang eye chart here (P)</button><div id="hint" hidden></div><div id="stick" hidden><i></i></div>
-<div id="visit" hidden><select id="voice" aria-label="Patient's voice" hidden></select><button id="talk">Talk (T)</button><button id="finish">Finish history</button></div>
+<div id="visit" hidden><div id="facts"><button id="info" type="button" aria-expanded="false" aria-controls="card">Personal Info</button><button id="signs" type="button" aria-expanded="false" aria-controls="card">Vitals</button></div><select id="voice" aria-label="Patient's voice" hidden></select><button id="talk">Talk (T)</button><button id="finish">Finish history</button></div>
 <div id="chat" hidden><p id="you"></p><p id="said" role="status"></p><form id="ask"><input id="q" aria-label="Your question to the patient" placeholder="Ask a question in your own words" autocomplete="off" maxlength="300" enterkeyhint="send"><button>Ask</button></form></div>
+<div id="card" role="region" aria-labelledby="cardname" hidden><h2 id="cardname"></h2><table id="cardrows"></table></div>
 <div id="start"><h1 id="pname"></h1><div class="cols"><div><p id="preason"></p><p id="ptask"></p></div><table id="vitals"></table></div><p id="how">Type your questions and press Enter. To look around or leave the chair, click the room: the mouse looks, W A S D moves, E sits, stands and opens things. Press T to talk again.</p><button id="go" disabled>Loading the room…</button></div>
 <div id="sheet" hidden></div>
 <script>
