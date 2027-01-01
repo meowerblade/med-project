@@ -17,6 +17,8 @@ function near(a, b) {
 const WORDS = 'allergies allergic medications medication medicine medical history surgery surgeries smoke smoking cigarettes alcohol drink drinking recreational diabetes cholesterol pressure hypertension breath breathing shortness dizzy dizziness fainted fainting sweating sweaty nausea vomiting vomited palpitations radiate radiates spread spreads anywhere describe started symptoms family father mother parents worse better exercise exertion resting sitting worried concerns concerned heartburn swelling swollen fever cough coughing travel travelled injury occupation married supplements counter prescription severe scale chest pain discomfort duration episode episodes frequent often happened stomach appetite weight stroke kidney children question questions summarize cocaine viagra sexual pillows'.split(' ');
 const KNOWN = new Set([...WORDS, ...'where there their here sweat sleep spread smoked weigh pains father farther stare stared stated stairs sitting setting hitting bitten better butter letter breathe breaths medicate waist worst worry stroked scales chess episode'.split(' ')]);
 const spell = t => t.split(' ').map(w => w.length < 5 || KNOWN.has(w) ? w : WORDS.find(k => k.length > 4 && near(w, k)) || w).join(' ');
+// "what's you name" means "your name". Only before words that cannot follow "you", so "do you smoke" stays as it is.
+const your = t => t.replace(/\b(you are|you|yor|yuor|yoru|youre|yours) (?=((full|first|last) )?(names?|age|date of birth|dob|birth ?da(y|te)|job|occupation|profession|wife|father|dad|mother|mom|parents|family|brothers?|sisters?|symptoms?|medications?|medicines?|appetite|diet|mood)\b)/g, 'your ');
 
 const QUESTION = /\?|^(what|when|where|who|why|how|which|do|does|did|are|is|was|were|have|has|had|can|could|would|will|any|tell|describe|show|and|so)\b/;
 const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')}, or ${a.at(-1)}`;
@@ -28,7 +30,7 @@ export function makeInterview(kase, saved) {
 
   // Which topics a question asks about, in the order they come up in it.
   function match(text) {
-    const t = spell(tidy(text)); let hits = [];
+    const t = your(spell(tidy(text))); let hits = [];
     for (const k of kase.topics) {
       if (k.after && k.after !== s.last) continue;
       if (k.not?.test(t)) continue;

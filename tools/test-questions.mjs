@@ -137,6 +137,12 @@ I think you need to go to the emergency department|emergency
 Do you have any alergies?|allergy
 do you smoek|smoking
 whats ur occupation|job
+What's you name?|name
+what is yor name|name
+what's you're name|name
+what is you first name|name
+what is you age|dob
+what's you job|job
 Thank you|bye
 Do you like football?|
 Do you have any pain in your arms?|radiation
