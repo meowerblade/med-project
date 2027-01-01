@@ -44,7 +44,7 @@ export default [
       character: ['Quick and jerky. Never the same way twice. It looks like she is fidgeting, but she is not.', '+Jerky, purposeless movements of the hands and face: never the same twice'],
       site: ['Her face, her arms, sometimes her legs. Worse on the right.', 'Face and limbs: worse on the right side'], worse: ['When she is upset, or trying to do something careful.', '+Being upset or doing careful tasks'], better: ['Only sleep.', '+Sleep'],
       sleep: ['She lies perfectly still when she sleeps. It all stops.', '+Movements stop completely in sleep'], night: ['No, in her sleep it all stops.', '+Movements stop completely in sleep'],
-      duration: ['All day, on and off. Never while she sleeps.', 'All day, on and off'], now: ['You would see it if she were here. Yes, today too.', '+Still there today'],
+      duration: ['All day, on and off. Never while she sleeps.', 'All day, on and off'], now: ['Look at her hands. She cannot keep them still.', '+Still there today'],
       anxious: ['She cries over nothing, then laughs. That is not her at all.', '+Cries and laughs for no reason: not like her'],
       sorethroat: ['Let me think. Yes, there was one in the fall, four or five months ago. We did not think twice about it.', '+Sore throat four or five months ago: nearly forgotten'], infection: ['Not lately. There was a sore throat in the fall, four or five months ago.', '+Sore throat four or five months ago: nearly forgotten'],
       joints: ['Her knees hurt for a while in the winter. It passed.', '+Knee pain in the winter: passed'], rheumatic: ['No, nobody ever said that.', '-Rheumatic fever before'],

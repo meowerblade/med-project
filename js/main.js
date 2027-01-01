@@ -7,7 +7,7 @@ import { makePatient } from './patient.js';
 import { makeArrival } from './arrival.js';
 import { makeVisit } from './visit.js';
 import { CASES, caseById } from './cases/index.js';
-import * as BROOKS from './patients/brooks.js';
+import { LOOKS } from './looks.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('view');
@@ -70,23 +70,23 @@ addEventListener('keydown', e => {
 const was0 = { x: 0, z: 0 };
 
 // ---------- the patient, in the guest chair ----------
-let patient = null, arrival = null;
-const SEAT = { x: -1.5, z: 1.55, ry: Math.PI };
+let patient = null, mate = null, arrival = null, wanted = 0; // mate: whoever came along to speak for the patient
+const SEAT = { x: -1.5, z: 1.55, ry: Math.PI }, BESIDE = { x: -0.72, z: 2.15, ry: Math.PI + 0.12 };
 let figure, CASE = caseById((() => { try { return localStorage.getItem('gp-case'); } catch { return ''; } })());
 { // an unseen shape to point at
   const g = figure = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.4, 0.6), new THREE.MeshBasicMaterial({ visible: false }));
   g.userData = { id: 'patient', name: CASE.sheet.short }; m.position.set(SEAT.x, 0.75, SEAT.z - 0.1); g.add(m); scene.add(g); g.updateMatrixWorld(true); items.push(g);
 }
-const visit = makeVisit(CASE, ctl, canvas, () => patient, () => choose());
+const visit = makeVisit(CASE, ctl, canvas, () => mate || patient, () => choose());
 
 // ---------- which patient ----------
 // The list shows a name, an age and the reason for the visit, in the order of the names. Never the diagnosis.
 function pickCase(id) {
-  CASE = caseById(id); $('pick').value = CASE.id; figure.userData.name = CASE.sheet.short; visit.load(CASE);
+  CASE = caseById(id); $('pick').value = CASE.id; figure.userData.name = CASE.sheet.short; visit.load(CASE); bring();
   try { localStorage.setItem('gp-case', CASE.id); } catch { /* not remembered */ }
 }
 function choose() { // back to the start screen
-  $('start').hidden = false; for (const id of ['dot', 'hang', 'stick', 'act', 'name']) $(id).hidden = true; shown = ''; arrival?.wait(); $('start').scrollTop = 0; $('pick').focus();
+  $('start').hidden = false; for (const id of ['dot', 'hang', 'stick', 'act', 'name']) $(id).hidden = true; shown = ''; if (!mate) arrival?.wait(); $('start').scrollTop = 0; $('pick').focus();
 }
 $('pick').replaceChildren(...CASES.map(c => new Option(`${c.name}, ${c.age}: ${c.reason.toLowerCase()}`, c.id))); $('pick').value = CASE.id;
 $('pick').onchange = () => pickCase($('pick').value);
@@ -194,7 +194,8 @@ function arrive() {
   Object.assign(ctl.chair, { x: -1.12, z: -0.05, vx: 0, vz: 0 }); ctl.seated = true; camera.position.set(ctl.chair.x, 1.2, ctl.chair.z);
   ctl.yaw = ctl.chair.yaw = Math.PI - 0.2; ctl.pitch = -0.07;
   door.open = false; door.angle = doorLeaf.rotation.y = 0; setDoorAngle(0);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { arrival.seat(); return settled(); }
+  // With somebody beside him, both are already in the room.
+  if (mate || matchMedia('(prefers-reduced-motion: reduce)').matches) { arrival.seat(); return settled(); }
   ctl.yaw = ctl.chair.yaw = Math.PI + 0.42; visit.arriving = ctl.still = true; document.body.classList.add('arriving'); Object.assign(view, { time: 99, yaw: ctl.yaw }); arrival.start(); point();
 }
 function settled() {
@@ -210,7 +211,7 @@ function welcome(dt) {
   }
   if (view.time > 0 && (view.time -= dt) > 0) {
     if (Math.abs(ctl.yaw - view.yaw) > 1e-6) { view.time = 0; return; }
-    const to = visit.arriving ? arrival.head(face) : face.set(-1.53, 1.2, 1.6), want = Math.atan2(camera.position.x - to.x, camera.position.z - to.z), k = 1 - Math.exp(-3.5 * dt);
+    const to = visit.arriving ? arrival.head(face) : face.set(mate ? -1.27 : -1.53, 1.2, 1.6), want = Math.atan2(camera.position.x - to.x, camera.position.z - to.z), k = 1 - Math.exp(-3.5 * dt);
     ctl.yaw += Math.atan2(Math.sin(want - ctl.yaw), Math.cos(want - ctl.yaw)) * k; ctl.pitch += (-0.07 - ctl.pitch) * k; view.yaw = ctl.yaw;
   }
 }
@@ -246,7 +247,7 @@ renderer.setAnimationLoop(now => {
   welcome(dt); ctl.update(dt);
   moveThings(dt);
   placeChair();
-  if (patient) { patient.update(dt, camera.position); visit.update(dt); }
+  if (patient) { patient.update(dt, camera.position); mate?.update(dt, camera.position); visit.update(dt); }
   const close = +(visit.talking && ctl.on);
   if (Math.abs(close - lean) > 0.001) { lean += (close - lean) * (1 - Math.exp(-4 * dt)); if (Math.abs(close - lean) < 0.002) lean = close; setLens(); }
   renderer.render(scene, camera);
@@ -257,11 +258,18 @@ renderer.setAnimationLoop(now => {
   was0.x = camera.position.x; was0.z = camera.position.z;
   if (ctl.on && ++tick % 6 === 0) point();
 });
-const ready = () => { $('go').disabled = false; $('go').textContent = 'Start the visit'; };
-makePatient(scene, BROOKS, SEAT).then(p => {
-  patient = p; p.update(0.03, camera.position);
-  arrival = makeArrival(p, SEAT, { chair: moveGuestChair, doorway: () => door.angle / DOOR_OPEN, handle: () => doorLeaf.localToWorld(new THREE.Vector3(-0.865, 1.08, 0.25)) });
-  if (!ctl.on) arrival.wait(); // he is outside until the visit starts
-  renderer.shadowMap.needsUpdate = true; ready(); })
-  .catch(e => { console.warn('The patient did not load', e); $('go').textContent = 'The patient could not load. Reload to try again.'; });
-if (location.hostname === 'localhost') window.game = { visit, pickCase, get kase() { return CASE; }, get patient() { return patient; }, frame: () => { renderer.render(scene, camera); hands.render(renderer, camera.aspect); }, camera, ctl, renderer, door, drape, moveThings, get arrival() { return arrival; } };
+// Everybody has a body of their own in models/patients/. It is fetched when the patient is chosen.
+const button = (text, on) => { $('go').disabled = !on; $('go').textContent = text; };
+async function bring() {
+  const mine = ++wanted, { id } = CASE, look = LOOKS[id] || LOOKS.brooks, file = LOOKS[id] ? id : 'brooks'; button('Calling the patient…', false);
+  try {
+    const both = await Promise.all([look.alone ? makePatient(scene, file, look.with, SEAT) : makePatient(scene, file, look, SEAT, { quiet: !!look.with }), look.with && !look.alone ? makePatient(scene, `${file}-with`, look.with, BESIDE, { standing: true }) : null]);
+    if (mine !== wanted) return both.forEach(p => p?.remove()); // somebody else was chosen meanwhile
+    patient?.remove(); mate?.remove(); [patient, mate] = both; for (const p of both) p?.update(0.03, camera.position);
+    moveGuestChair(0); arrival = makeArrival(patient, SEAT, { chair: moveGuestChair, doorway: () => door.angle / DOOR_OPEN, handle: () => doorLeaf.localToWorld(new THREE.Vector3(-0.865, 1.08, 0.25)) });
+    if (mate) arrival.seat(); else if (!ctl.on) arrival.wait(); // he is outside until the visit starts
+    renderer.shadowMap.needsUpdate = true; button('Start the visit', true);
+  } catch (e) { if (mine !== wanted) return; console.warn('The patient did not load', e); button('The patient could not load. Reload to try again.', false); }
+}
+bring();
+if (location.hostname === 'localhost') window.game = { visit, pickCase, get kase() { return CASE; }, get patient() { return patient; }, get mate() { return mate; }, frame: () => { renderer.render(scene, camera); hands.render(renderer, camera.aspect); }, camera, ctl, renderer, door, drape, moveThings, get arrival() { return arrival; } };

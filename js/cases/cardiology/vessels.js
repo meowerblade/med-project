@@ -98,7 +98,7 @@ export default [
     check: 'chest pain “for hours” as a typical detail (low confidence in the source).', src: ['https://www.ncbi.nlm.nih.gov/books/NBK482255/'],
   },
   {
-    id: 'lockwood', dx: 'sudden-cardiac-death', name: 'Mr. Philip Lockwood', age: 57, sex: 'm', job: 'Office manager', home: 'Married', reason: 'Collapsed at work', main: 'faint', teller: { name: 'Greg Turner', rel: 'a coworker who saw it', of: 'coworker' }, manner: 'anxious',
+    id: 'lockwood', dx: 'sudden-cardiac-death', name: 'Mr. Philip Lockwood', age: 57, sex: 'm', job: 'Office manager', home: 'Married', reason: 'Collapsed at work', main: 'faint', teller: { name: 'Greg Turner', rel: 'a coworker who saw it', of: 'coworker', alone: true }, manner: 'anxious',
     about: 'A shaken coworker who did chest compressions until the ambulance came. He did not survive, and the doctor is piecing together what happened.', life: { from: 'Around here.', hobby: 'I cannot think about that now.', food: 'I have not eaten.', lives: 'With his wife and two kids.', came: 'The police drove me over.' },
     t: {
       name: ["I'm Greg Turner. I work with Philip. Philip Lockwood."], dob: ['He was 57. We had cake for him in the office.'], job: ['Office manager. We sat next to each other for nine years.', 'Office manager'],

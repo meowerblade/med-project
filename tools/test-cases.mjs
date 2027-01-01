@@ -1,6 +1,6 @@
 // Plays every case in js/cases/: coverage of the cardiology collection, the answers, the History Log and the score.
 import { CASES, DRAFTS, caseById } from '../js/cases/index.js'; import { LIB } from '../js/cases/library.js'; import { makeInterview, tidy } from '../js/interview.js';
-import { scoreInfo, scoreDiagnosis, answerTo } from '../js/score.js'; import { DIAGNOSES, recognize, nameOf } from '../js/diagnoses.js'; import { brief } from '../js/mind.js';
+import { scoreInfo, scoreDiagnosis, answerTo } from '../js/score.js'; import { DIAGNOSES, recognize, nameOf } from '../js/diagnoses.js'; import { brief } from '../js/mind.js'; import { LOOKS } from '../js/looks.js';
 
 let bad = 0, n = 0; const is = (name, got, want) => { n++; const g = JSON.stringify(got), w = JSON.stringify(want); if (g !== w) { bad++; console.log(`WRONG ${name}: want ${w} got ${g}`); } };
 const no = (name, list) => is(name, list, []);
@@ -11,6 +11,11 @@ const COLLECTION = `digoxin-toxicity pulmonary-edema stable-angina unstable-angi
  dilated-cm hcm restrictive-cm sinus-tachycardia psvt wpw flutter af vt extrasystoles sinus-brady sss junctional av-block-1 av-block-2-1 av-block-2-2 av-block-3 taa aaa aortic-dissection cardiogenic-shock sudden-cardiac-death`.split(/\s+/);
 const have = DRAFTS.map(c => c.dx); is('56 cases', DRAFTS.length, 56); no('diseases without a case', COLLECTION.filter(d => !have.includes(d))); no('two cases for one disease', have.filter((d, i) => have.indexOf(d) !== i)); no('cases outside the collection', have.filter(d => !COLLECTION.includes(d)));
 is('ids and names are unique', [new Set(CASES.map(c => c.id)).size, new Set(CASES.map(c => c.name)).size], [57, 57]);
+
+// ---------- a face of their own ----------
+const people = Object.entries(LOOKS).filter(([, l]) => l.base), womanly = b => /Female/.test(b); no('patients without a look', CASES.map(c => c.id).filter(id => !LOOKS[id])); no('two patients with one face', people.map(([, l]) => l.base).filter((b, i, a) => a.indexOf(b) !== i));
+no('a look of the other sex', DRAFTS.filter(c => LOOKS[c.id]?.base && womanly(LOOKS[c.id].base) !== (c.sex === 'f')).map(c => c.id)); no('a child who looks grown up, or the other way round', DRAFTS.filter(c => LOOKS[c.id]?.base && /Child/.test(LOOKS[c.id].base) !== c.age < 14).map(c => c.id));
+no('somebody else speaks, but nobody is there', DRAFTS.filter(c => !!c.teller !== !!LOOKS[c.id]?.with).map(c => c.id));
 
 // ---------- how a doctor might put it ----------
 const WAYS = {

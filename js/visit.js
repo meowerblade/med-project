@@ -50,7 +50,7 @@ export function makeVisit(kase, ctl, canvas, patient, choose) {
 
   const voice = makeVoice($('voice')); voice.who = sheet.voice;
   const v = { get talking() { return talking; }, arriving: false, again: () => v.talk() }; // arriving: he is not in his chair yet
-  v.begin = () => { $('visit').hidden = false; if (!iv.state.log.length) $('you').textContent = `${sheet.short} is sitting across from you.`; };
+  v.begin = () => { $('visit').hidden = false; if (!iv.state.log.length) $('you').textContent = sheet.scene || `${sheet.short} is sitting across from you.`; };
   v.talk = () => {
     if (!ctl.on || done || v.arriving) return;
     talking = true; ctl.release(); document.body.classList.add('talk'); $('chat').hidden = false; $('talk').hidden = true; $('q').focus();
@@ -112,7 +112,7 @@ export function makeVisit(kase, ctl, canvas, patient, choose) {
   // A fresh visit, with this patient or another one.
   v.load = k => {
     if (k !== kase) { kase = k; sheet = k.sheet; mind = makeMind(k); voice.who = sheet.voice; for (const [b, rows] of tabs) b.hidden = !sheet[rows]?.length; front(); }
-    iv = makeInterview(kase); record.build(); record.reset(); voice.stop(); pending = 0; answer = ''; shown = -1; $('q').value = $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`;
+    iv = makeInterview(kase); record.build(); record.reset(); voice.stop(); pending = 0; answer = ''; shown = -1; $('q').value = $('said').textContent = ''; $('you').textContent = sheet.scene || `${sheet.short} is sitting across from you.`;
   };
   v.save = () => ({ id: kase.id, state: iv.state, talking, done, draft: $('q').value });
   v.restore = d => {
