@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Make the patients' models</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>body{font:16px/1.5 system-ui;max-width:44rem;margin:2rem auto;padding:0 1rem}input{font:inherit;width:24rem}button{font:inherit;padding:.4rem 1rem}pre{white-space:pre-wrap}</style></head>
+<body>
+<h1>Make the patients' models</h1>
+<p>Needed only after a change in <code>js/looks.js</code>. Use Chrome or Edge.</p>
+<ol>
+<li>Download <code>rocketbox-threejs-mid.zip</code> from <a href="https://github.com/ch-bas/rocketbox-threejs/releases">the Rocketbox releases</a> and unpack it into a folder called <code>rocketbox</code> inside this project. Git ignores that folder.</li>
+<li>Name the patients to make, separated by spaces, or leave the box empty for all of them (about three minutes).<br><input id="who" placeholder="whitaker hollis doyle-with"></li>
+<li><button id="go">Make them</button> and choose the folder <code>models/patients</code>.</li>
+</ol>
+<pre id="log"></pre>
+<script type="module">
+import { makeBody, writeModel, library } from './make-people.js';
+import { LOOKS } from '../js/looks.js';
+import { CASES } from '../js/cases/index.js';
+library.folder = '../rocketbox/';
+const $ = id => document.getElementById(id), say = s => { $('log').textContent += `${s}\n`; };
+// Every file, with the look and the age it shows.
+const files = new Map(Object.entries(LOOKS).flatMap(([id, l]) => { const age = CASES.find(c => c.id === id)?.age; return l.alone ? [[id, l.with]] : [[id, { age, ...l }], ...(l.with ? [[`${id}-with`, l.with]] : [])]; }));
+$('go').onclick = async () => {
+  const to = await showDirectoryPicker({ mode: 'readwrite' }), want = $('who').value.trim().split(/\s+/).filter(Boolean); $('log').textContent = '';
+  for (const name of want.length ? want : files.keys()) {
+    if (!files.has(name)) { say(`${name}: no such patient`); continue; }
+    try { const body = await makeBody(files.get(name)), blob = await writeModel(body); body.dispose(); const f = await (await to.getFileHandle(`${name}.glb`, { create: true })).createWritable(); await f.write(blob); await f.close(); say(`${name}: ${(blob.size / 1e6).toFixed(1)} MB`); } catch (e) { say(`${name}: ${e.message}`); }
+  }
+  say('Done.');
+};
+</script>
+</body></html>

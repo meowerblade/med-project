@@ -13,11 +13,13 @@ export function makeVoice(select) {
   function speakOwn(text, start) {
     return new Promise((ok, no) => {
       const u = new SpeechSynthesisUtterance(text), all = local.getVoices().filter(x => /^en/i.test(x.lang));
-      u.voice = all.find(x => /\b(guy|andrew|brian|christopher|eric|roger|david|mark|alex|fred|daniel|male)\b/i.test(x.name) && /us/i.test(x.lang)) || all.find(x => /us/i.test(x.lang)) || all[0] || null;
-      u.lang = 'en-US'; u.pitch = 0.9; u.onstart = start; u.onend = ok; u.onerror = e => no(e); stopNow = () => local.cancel(); local.cancel(); local.speak(u);
+      const woman = v.who === 'f', names = woman ? /\b(aria|jenny|zira|ava|emma|michelle|ana|samantha|susan|allison|female)\b/i : /\b(guy|andrew|brian|christopher|eric|roger|david|mark|alex|fred|daniel|male)\b/i;
+      u.voice = all.find(x => names.test(x.name) && /us/i.test(x.lang)) || all.find(x => /us/i.test(x.lang)) || all[0] || null;
+      u.lang = 'en-US'; u.pitch = woman ? 1.1 : 0.9; u.onstart = start; u.onend = ok; u.onerror = e => no(e); stopNow = () => local.cancel(); local.cancel(); local.speak(u);
     });
   }
   const v = {
+    who: 'm', // 'f' for a woman's voice, where the computer has one
     get on() { return !select.hidden && select.value !== 'off'; },
     stop() { turn++; try { stopNow(); } catch { /* nothing was playing */ } },
     // Calls start when sound begins and end when it is over, or at once if there is no sound.

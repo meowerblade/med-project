@@ -333,7 +333,7 @@ export function buildRoom(scene) {
   });
 
   // ---------- guest chair, across the desk from the doctor ----------
-  item('guest-chair', 'Guest chair', [-1.5, 0, 1.5], Math.PI, () => {
+  const guestChair = item('guest-chair', 'Guest chair', [-1.5, 0, 1.5], Math.PI, () => {
     box(0.5, 0.07, 0.48, M.charcoal, 0, 0.45, 0.02, { r: 0.03 }); box(0.48, 0.4, 0.05, M.charcoal, 0, 0.72, -0.24, { r: 0.024, rot: [-0.14, 0, 0] });
     for (const s of [-1, 1]) {
       const x = s * 0.28;
@@ -395,7 +395,7 @@ export function buildRoom(scene) {
   // ---------- soft shadows under furniture ----------
   const ct = new THREE.MeshBasicMaterial({ map: T.contactTex(), transparent: true, depthWrite: false });
   const patch = (x, z, w, d, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), ct); m.rotation.set(-Math.PI / 2, 0, ry); m.position.set(x, 0.003, z); scene.add(m); return m; };
-  patch(TABLE.x, TABLE.z, 1.35, 0.85, TABLE.ry); patch(-1.82, -1.4, 0.75, 0.85); patch(-1.5, 1.5, 0.72, 0.72); patch(-1.87, -0.8, 0.56, 0.6); patch(1.9, 1.367, 0.48, 1.35); patch(1.82, 2.2, 0.7, 0.62); patch(-1.3, 0.8, 0.6, 0.6);
-  const under = patch(0, 0, 0.62, 0.62); under.position.y = 0.004;
-  return { items, eyeChart, doorLeaf, curtains, deskChair: { base, seat, under } };
+  patch(TABLE.x, TABLE.z, 1.35, 0.85, TABLE.ry); patch(-1.82, -1.4, 0.75, 0.85); patch(-1.87, -0.8, 0.56, 0.6); patch(1.9, 1.367, 0.48, 1.35); patch(1.82, 2.2, 0.7, 0.62); patch(-1.3, 0.8, 0.6, 0.6);
+  const guestUnder = patch(-1.5, 1.5, 0.72, 0.72), under = patch(0, 0, 0.62, 0.62); under.position.y = 0.004;
+  return { items, eyeChart, doorLeaf, curtains, deskChair: { base, seat, under }, moveGuestChair: back => { guestChair.position.z = back; guestUnder.position.z = 1.5 + back; } };
 }

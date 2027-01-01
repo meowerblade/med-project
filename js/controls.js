@@ -19,7 +19,7 @@ const overlap = (x, z, r, b) => {
 const free = (x, z, r = R) => Math.abs(x) <= ROOM.x - r + 1e-6 && Math.abs(z) <= ROOM.z - r + 1e-6 && !BLOCKS.some(b => overlap(x, z, r - 1e-4, b));
 
 export function makeControls(camera, canvas, stick) {
-  const s = { on: false, yaw: 0, pitch: 0, touch: false, lockable: true, seated: false,
+  const s = { on: false, yaw: 0, pitch: 0, touch: false, lockable: true, seated: false, still: false, // still: look around, but stay where you are
     chair: { x: -1.42, z: -0.1, vx: 0, vz: 0, yaw: 2.9 }, free, STAND };
   let glide = null; // short move into or out of the chair
   const held = new Set(), knob = stick.firstElementChild;
@@ -103,6 +103,7 @@ export function makeControls(camera, canvas, stick) {
   s.update = dt => {
     let x = mx, y = my;
     for (const k of held) { x += KEYS[k][0]; y += KEYS[k][1]; }
+    if (s.still) x = y = 0;
     const l = Math.max(1, Math.hypot(x, y)), c = Math.cos(s.yaw), n = Math.sin(s.yaw);
     const wx = (x * c - y * n) / l, wz = (-x * n - y * c) / l, p = camera.position, ch = s.chair;
     if (s.on) p.y += ((s.seated ? SIT : STAND) - p.y) * (1 - Math.exp(-7 * dt));
