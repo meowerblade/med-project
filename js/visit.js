@@ -39,9 +39,10 @@ export function makeVisit(kase, ctl, canvas, patient) {
   }, true);
   addEventListener('keydown', e => { if ((open || record.open) && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); if (open) show(null); else record.show(false); } }, true);
 
-  // How much of the screen the chat takes up, so the panel can sit above it.
+  // How much of the screen the buttons and the chat take up, so the panels fit in between.
   const measure = () => document.documentElement.style.setProperty('--chat', `${$('chat').hidden ? 0 : Math.round(innerHeight - $('chat').getBoundingClientRect().top)}px`);
-  new ResizeObserver(measure).observe($('chat')); addEventListener('resize', measure);
+  const below = () => { if (!$('visit').hidden) document.documentElement.style.setProperty('--top', `${Math.round($('visit').getBoundingClientRect().bottom + 10)}px`); };
+  new ResizeObserver(measure).observe($('chat')); new ResizeObserver(below).observe($('visit')); addEventListener('resize', measure);
 
   const mind = makeMind(kase), voice = makeVoice($('voice'));
   const v = { get talking() { return talking; } };
@@ -62,7 +63,7 @@ export function makeVisit(kase, ctl, canvas, patient) {
 
   $('ask').onsubmit = e => {
     e.preventDefault();
-    const text = $('q').value.trim(); if (!text) return;
+    const text = $('q').value.trim(); if (!text || iv.state.submitted) return;
     if (pending) return; // he is still thinking; the words stay in the box
     $('q').value = ''; reply(text);
   };
@@ -73,10 +74,10 @@ export function makeVisit(kase, ctl, canvas, patient) {
     await mind.settle(2500);
     const hint = setTimeout(() => { if (pending === mine && !mind.asked) $('said').textContent = 'If you are asked to let this page use Claude, allow it. That is how he understands you.'; }, 4000);
     const smart = mind.on ? await mind.answer(text, now.state.log) : null; clearTimeout(hint);
-    if (pending !== mine) return; // started again meanwhile
+    if (pending !== mine) return; // submitted or started again meanwhile
     pending = 0; if (p) p.thinking = false;
     const a = smart ? now.record(text, smart) : now.ask(text);
-    if (done) return;
+    if (done) { answer = ''; $('said').textContent = a.say; record.update(); return; } // he answered while the diagnosis form was open
     if (!voice.on) { answer = a.say; // the log waits until he has finished, in v.update
       shown = -1; p?.say(a.say, a); return; }
     $('said').textContent = a.say; record.update(); // read along while he speaks
@@ -89,15 +90,18 @@ export function makeVisit(kase, ctl, canvas, patient) {
     if (n !== shown) { shown = n; $('said').textContent = answer.slice(0, n); if (n >= answer.length) record.update(); }
   };
 
-  // ---------- after the consultation: the diagnosis, then the score ----------
+  // ---------- the end: only ever by the player's own choice. Form, confirmation, then the score. ----------
   const box = $('sheet'), page = m => { box.replaceChildren(m); box.hidden = false; box.scrollTop = 0; box.tabIndex = -1; box.focus(); };
   function finish() {
-    done = true; pending = 0; show(null); record.show(false); voice.stop(); if (patient()) { patient().thinking = patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
-    const s = iv.state, close = () => { box.hidden = true; box.replaceChildren(); done = false; ctl.on = true; $('visit').hidden = false; v.talk(); };
+    const s = iv.state, was = { talking, log: record.open }; if (done) return;
+    done = true; show(null); record.show(false); voice.stop(); if (patient()) { patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
+    const close = () => { box.hidden = true; box.replaceChildren(); done = false; ctl.on = true; $('visit').hidden = false; };
+    const back = () => { close(); if (was.log) record.show(true); if (was.talking) v.talk(); else canvas.focus(); }; // everything as it was
+    const score = () => page(results(kase, iv, s.picks, () => { iv = makeInterview(kase); record.reset(); answer = ''; $('q').value = $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`; close(); v.talk(); }));
+    // From here the visit is locked: an answer still on its way is dropped, and the only way on is a new visit.
+    const submit = () => { if (s.submitted) return; s.submitted = true; pending = 0; if (patient()) patient().thinking = false; score(); };
     s.picks ||= ['', '', '', '', ''];
-    // The answers are on the results page, so from there the only way on is a new visit.
-    const score = () => page(results(kase, iv, s.picks, () => { iv = makeInterview(kase); record.reset(); answer = ''; $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`; close(); }));
-    if (s.submitted) score(); else page(diagnosisForm(iv, s.picks, { back: close, submit: () => { s.submitted = true; score(); } }));
+    if (s.submitted) score(); else page(diagnosisForm(iv, s.picks, { back, submit }));
   }
   $('finish').onclick = finish;
 

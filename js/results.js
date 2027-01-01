@@ -1,4 +1,4 @@
-// The two screens after the consultation: the ranked differential diagnosis, then the score and what to learn from it.
+// The ranked differential diagnosis with its confirmation, then the score and what to learn from it.
 import { DIAGNOSES, recognize, nameOf } from './diagnoses.js';
 import { MAX, IMPORTANCE, scoreInfo, scoreDiagnosis, answerTo } from './score.js';
 
@@ -7,32 +7,52 @@ const add = (parent, ...kids) => { parent.append(...kids); return parent; };
 const mark = (sign, text, cls) => add(el('li', '', cls), el('b', sign), text);
 const fold = (title, ...kids) => add(el('details'), el('summary', title), ...kids);
 
-// `picks` is five typed diagnoses, kept in the visit's state so going back loses nothing.
+// `picks` is five typed diagnoses, kept in the visit's state so going back loses nothing. Nothing here may hint at the answer.
 export function diagnosisForm(iv, picks, { back, submit }) {
-  const m = el('main'), form = el('form', '', 'dx'), names = el('datalist'), go = el('button', 'Submit and see your score'), again = el('button', 'Go back and keep asking', 'alt'), notes = [];
+  const m = el('main'), form = el('form', '', 'dx'), names = el('datalist'), go = el('button', 'Review and submit'), again = el('button', 'Return to consultation', 'alt'), rows = [];
   names.id = 'dxnames'; for (const d of DIAGNOSES) { const o = el('option'); o.value = d.name; names.append(o); }
+  const typed = i => picks[i].trim(), problem = i => { const ids = picks.map(recognize); return !typed(i) ? '' : !ids[i] ? 'unknown' : ids.indexOf(ids[i]) < i ? 'repeat' : ''; };
   const check = () => {
-    const ids = picks.map(recognize);
-    notes.forEach((n, i) => {
-      const id = ids[i], twice = id && ids.indexOf(id) < i;
-      n.textContent = !picks[i].trim() ? '' : !id ? 'Not recognized. Pick one from the list or try another name.' : twice ? 'You already have this one.' : nameOf(id).toLowerCase() === picks[i].trim().toLowerCase() ? '' : `Understood as: ${nameOf(id)}`;
-      n.className = picks[i].trim() && (!id || twice) ? 'warn' : '';
+    rows.forEach(({ box, note, up, down, out }, i) => {
+      const id = recognize(picks[i]), p = problem(i); if (box.value !== picks[i]) box.value = picks[i];
+      note.textContent = p === 'unknown' ? 'Not recognized. Pick one from the list or try another name.' : p === 'repeat' ? 'You already have this one.' : !id || nameOf(id).toLowerCase() === typed(i).toLowerCase() ? '' : `Understood as: ${nameOf(id)}`;
+      note.className = p ? 'warn' : ''; up.disabled = !i || !typed(i); down.disabled = !typed(i) || !picks[i + 1]?.trim(); out.disabled = !picks[i];
     });
     go.disabled = !picks.some(p => p.trim());
   };
+  const tool = (sign, name, act) => { const b = el('button', sign, 'alt'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', name); b.onclick = act; return b; };
+  const swap = (i, j, which) => { [picks[i], picks[j]] = [picks[j], picks[i]]; check(); const r = rows[j]; (r[which].disabled ? r.box : r[which]).focus(); };
   for (let i = 0; i < 5; i++) {
-    const row = el('label'), box = el('input'), note = el('small');
-    box.value = picks[i]; box.setAttribute('list', 'dxnames'); box.autocomplete = 'off'; box.maxLength = 100; box.placeholder = i ? 'Optional' : 'Your main diagnosis';
-    box.oninput = () => { picks[i] = box.value; check(); }; notes.push(note);
-    form.append(add(row, el('span', i ? `${i + 1}.` : '1. Most likely'), box, note));
+    const box = el('input'), note = el('small'), n = i + 1;
+    box.id = `dx${n}`; box.setAttribute('list', 'dxnames'); box.autocomplete = 'off'; box.maxLength = 100; box.placeholder = i ? 'Optional' : 'Your main diagnosis';
+    box.oninput = () => { picks[i] = box.value; check(); };
+    const up = tool('↑', `Move number ${n} up`, () => swap(i, i - 1, 'up')), down = tool('↓', `Move number ${n} down`, () => swap(i, i + 1, 'down')), out = tool('✕', `Remove number ${n}`, () => { picks.splice(i, 1); picks.push(''); check(); box.focus(); });
+    const label = el('label', i ? `${n}.` : '1. Most likely'); label.htmlFor = box.id;
+    rows.push({ box, note, up, down, out }); form.append(add(el('div', '', 'pick'), label, box, add(el('div', '', 'tools'), up, down, out), note));
   }
-  again.type = 'button'; again.onclick = back; form.onsubmit = e => { e.preventDefault(); if (!go.disabled) submit(); };
+  const ask = confirmation(picks, problem, back, submit);
+  again.type = 'button'; again.onclick = back; form.onsubmit = e => { e.preventDefault(); if (!go.disabled) ask.open(); };
   form.append(names, add(el('div', '', 'row'), again, go));
-  add(m, el('h1', 'Your differential diagnosis'), el('p', 'Name up to five possible diagnoses, the most likely first. Use any common name. You cannot ask more questions after you submit.'), form);
+  add(m, el('h1', 'Your differential diagnosis'), el('p', 'Name up to five possible diagnoses, from most to least likely. One is enough. Use any common name, and the arrows to change the order. Nothing is final yet: you can still go back and ask more.'), form);
   const known = iv.rec.form.map(s => [s.title, iv.state.notes.filter(n => n.place.startsWith(`${s.id}.`))]).filter(([, n]) => n.length);
   const list = el('dl'); for (const [title, n] of known) list.append(el('dt', title), ...n.map(x => el('dd', `${{ '-': 'No: ', '?': 'Uncertain: ' }[x.sign] || ''}${[x.label, x.details.join('; ')].filter(Boolean).join(': ')}`)));
-  m.append(fold('Look back at your History Log', known.length ? list : el('p', 'You have not collected any information yet.')));
+  m.append(fold('Look back at your History Log', known.length ? list : el('p', 'You have not collected any information yet.')), ask.box);
   check(); return m;
+}
+
+// The last step before the end. Escape closes it and leaves the player on the form.
+function confirmation(picks, problem, back, submit) {
+  const box = el('dialog'), list = el('ol'), warn = el('p', '', 'warn'), stay = el('button', 'Return to consultation', 'alt'), yes = el('button', 'Confirm and submit'), what = el('ul'), h = el('h2', 'End the consultation?');
+  for (const x of ['End the consultation', 'Lock the conversation with the patient', 'Score the information you collected, out of 60', 'Score your differential diagnosis, out of 40', 'Reveal the actual diagnosis', 'Show your final performance report']) what.append(el('li', x));
+  h.id = 'endname'; box.setAttribute('aria-labelledby', h.id);
+  stay.type = yes.type = 'button'; stay.onclick = () => { box.close(); back(); }; yes.onclick = () => { yes.disabled = true; box.close(); submit(); };
+  add(box, h, el('p', 'Your diagnoses, in order:'), list, warn, el('p', 'Submitting cannot be undone. It will:'), what, add(el('div', '', 'row'), stay, yes));
+  return { box, open() {
+    const used = picks.map((p, i) => [p.trim(), problem(i)]).filter(([p]) => p), bad = used.filter(([, p]) => p).length;
+    list.replaceChildren(...used.map(([p, why]) => el('li', `${nameOf(recognize(p)) || p}${{ unknown: ' (not recognized)', repeat: ' (listed twice)' }[why] || ''}`)));
+    warn.textContent = bad ? 'Names that are not recognized or listed twice earn no points.' : ''; warn.hidden = !bad;
+    yes.disabled = false; box.showModal();
+  } };
 }
 
 const VERDICT = {
@@ -46,7 +66,7 @@ export function results(kase, iv, picks, again) {
   const one = n => +n.toFixed(1), bar = (name, n, max) => { const b = el('progress'); b.max = max; b.value = n; b.setAttribute('aria-label', name); return add(el('div', '', 'bar'), el('span', name), b, el('strong', `${one(n)}/${one(max)}`)); };
   const n = s.log.length, min = Math.floor(s.seconds / 60);
 
-  add(m, el('h1', `Overall score: ${info.points + d.points}/100`), bar('Clinical Information Extraction', info.points, MAX.info), bar('Differential Diagnosis', d.points, MAX.dx),
+  add(m, el('p', 'Consultation ended'), el('h1', `Overall score: ${info.points + d.points}/100`), bar('Clinical Information Extraction', info.points, MAX.info), bar('Differential Diagnosis', d.points, MAX.dx),
     el('p', `${n} question${n === 1 ? '' : 's'} or statement${n === 1 ? '' : 's'} in ${min < 1 ? 'under a minute' : `${min} minute${min === 1 ? '' : 's'}`}. Draft case: the medicine is waiting for a doctor's approval.`));
 
   // ---------- the diagnosis ----------

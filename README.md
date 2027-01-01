@@ -1,6 +1,6 @@
 # med-project
 
-A first-person medical game set in a GP clinic. You read the patient sheet, take a history by typing questions in your own words, rank your differential diagnosis, and get a score out of 100 with feedback.
+A first-person medical game set in a GP clinic. You read the patient sheet, take a history by typing questions in your own words, submit a ranked differential diagnosis whenever you are ready, and get a score out of 100 with feedback.
 
 The one case so far (`js/cases/chest-pain.js`) is a draft. The patient is fictional and the medical content has not been approved yet.
 
