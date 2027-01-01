@@ -28,6 +28,7 @@ const FORM = [
   ['obs', 'O&G', 'Obstetric and Gynaecological History', [['menstrual', 'Menstrual history'], ['lmp', 'Last menstrual period'], ['pregnancy', 'Pregnancy history'], ['parity', 'Pregnancies and deliveries'], ['contraception', 'Contraception'], ['menopause', 'Menopause'], ['conditions', 'Gynaecological conditions']]],
   ['vaccines', 'Vaccines', 'Immunization History', [['status', 'Vaccination status'], ['missing', 'Missing vaccinations'], ['recent', 'Recent vaccinations']]],
 ];
+export const SECTIONS = FORM.map(([id, , title]) => ({ id, title }));
 const ONLY_IF_USED = ['obs', 'vaccines']; // shown only when the case has something to say there
 
 const words = s => s.split(' ');

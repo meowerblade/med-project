@@ -1,7 +1,8 @@
-// The visit on screen: patient sheet, typed conversation, and the mark sheet at the end.
+// The visit on screen: patient sheet, typed conversation, and the way to the score at the end.
 import { makeInterview } from './interview.js';
 import { makeMind } from './mind.js';
-import { makeLog, TONE } from './history-log.js';
+import { makeLog } from './history-log.js';
+import { diagnosisForm, results } from './results.js';
 import { makeVoice } from './voice.js';
 
 const $ = id => document.getElementById(id);
@@ -88,42 +89,15 @@ export function makeVisit(kase, ctl, canvas, patient) {
     if (n !== shown) { shown = n; $('said').textContent = answer.slice(0, n); if (n >= answer.length) record.update(); }
   };
 
-  // ---------- the mark sheet ----------
+  // ---------- after the consultation: the diagnosis, then the score ----------
+  const box = $('sheet'), page = m => { box.replaceChildren(m); box.hidden = false; box.scrollTop = 0; box.tabIndex = -1; box.focus(); };
   function finish() {
-    done = true; show(null); record.show(false); voice.stop(); if (patient()) { patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
-    const r = iv.result(), s = iv.state, m = el('main'), box = $('sheet'), min = Math.floor(s.seconds / 60), n = s.log.length;
-    m.append(el('h1', `You covered ${r.keysGot} of ${r.keys} key points`));
-    m.append(el('p', `${r.allGot} of ${r.all} points in total, with ${n} question${n === 1 ? '' : 's'} or statement${n === 1 ? '' : 's'} in ${min < 1 ? 'under a minute' : `${min} minute${min === 1 ? '' : 's'}`}.`, 'big'));
-    m.append(el('p', `Draft case: the medicine is waiting for a doctor's approval.`));
-    m.append(el('h2', kase.lesson.title), el('p', kase.lesson.text));
-    if (s.jargon.length) {
-      m.append(el('h2', 'Words he did not understand')); const u = el('ul');
-      for (const [w, plain] of s.jargon) u.append(el('li', `"${w}": say "${plain}" instead`)); m.append(u);
-    }
-    const cols = el('div', '', 'cols');
-    for (const part of kase.marks) {
-      const sec = el('section'), u = el('ul'); sec.append(el('h2', `${part.title}: ${part.items.filter(r.got).length} of ${part.items.length}`), u);
-      for (const i of part.items) {
-        const got = r.got(i), li = el('li', '', got ? 'got' : i.key ? 'key' : 'no');
-        li.append(el('b', got ? '✓' : i.key ? '✗' : '–'), `${got ? '' : 'Not asked: '}${i.label}`); if (!got && i.why) li.append(el('small', i.why)); u.append(li);
-      }
-      cols.append(sec);
-    }
-    m.append(cols);
-    const logged = el('ul'); for (const x of iv.rec.progress(s.notes)) { const li = el('li', `${x.title}: `, 'area'); li.append(el('span', x.status, `state ${TONE[x.status]}`)); logged.append(li); }
-    m.append(el('h2', 'How much of the history you explored'), el('p', 'From your History Log. This is about the information you collected, not about reaching the right diagnosis.'), logged);
-    if (s.missed.length) {
-      const t = s.missed.join('\n'), b = el('button', 'Copy these questions', 'alt'); m.append(el('h2', 'Questions he could not follow'), el('p', 'These are gaps in the game, not in your history. Send them to Claude and he will learn them.'));
-      const u = el('ul'); for (const q of s.missed) u.append(el('li', q)); const row = el('div', '', 'row'); row.append(b); m.append(u, row);
-      b.onclick = async () => { try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select the list and copy it'; } };
-    }
-    const talk = el('details'), dl = el('dl'); talk.append(el('summary', 'Read the conversation')); for (const [q, a] of s.log) dl.append(el('dt', q), el('dd', a)); talk.append(dl); if (n) m.append(talk);
-    const src = el('p', 'Sources: '); kase.lesson.sources.forEach(([name, url], i) => { const a = el('a', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; src.append(i ? ', ' : '', a); }); src.append('.'); m.append(el('h2', 'Medical basis'), src);
-    const row = el('div', '', 'row'), again = el('button', 'Start again'), back = el('button', 'Go back and keep asking', 'alt'); row.append(back, again); m.append(row);
-    const close = () => { box.hidden = true; box.replaceChildren(); done = false; ctl.on = true; $('visit').hidden = false; v.talk(); };
-    back.onclick = close;
-    again.onclick = () => { pending = 0; if (patient()) patient().thinking = false; iv = makeInterview(kase); record.reset(); answer = ''; $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`; close(); };
-    box.replaceChildren(m); box.hidden = false; box.scrollTop = 0; box.tabIndex = -1; box.focus();
+    done = true; pending = 0; show(null); record.show(false); voice.stop(); if (patient()) { patient().thinking = patient().voiced = false; patient().at = 1e9; } v.walk(); ctl.release(); ctl.on = false; $('visit').hidden = true;
+    const s = iv.state, close = () => { box.hidden = true; box.replaceChildren(); done = false; ctl.on = true; $('visit').hidden = false; v.talk(); };
+    s.picks ||= ['', '', '', '', ''];
+    // The answers are on the results page, so from there the only way on is a new visit.
+    const score = () => page(results(kase, iv, s.picks, () => { iv = makeInterview(kase); record.reset(); answer = ''; $('said').textContent = ''; $('you').textContent = `${sheet.short} is sitting across from you.`; close(); }));
+    if (s.submitted) score(); else page(diagnosisForm(iv, s.picks, { back: close, submit: () => { s.submitted = true; score(); } }));
   }
   $('finish').onclick = finish;
 

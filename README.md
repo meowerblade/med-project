@@ -1,6 +1,6 @@
 # med-project
 
-A first-person medical game set in a GP clinic. You read the patient sheet, take a history by typing questions in your own words, and get a mark sheet at the end.
+A first-person medical game set in a GP clinic. You read the patient sheet, take a history by typing questions in your own words, rank your differential diagnosis, and get a score out of 100 with feedback.
 
 The one case so far (`js/cases/chest-pain.js`) is a draft. The patient is fictional and the medical content has not been approved yet.
 
@@ -26,7 +26,8 @@ Outside Claude, the patient answers from the written script and uses your comput
 - `js/cases/`: the medical content of each case
 - `tools/`: question tests and the script that prepares a patient model
 - `models/`: the original hand models and the licences, which must stay with the game
+- `js/score.js`, `js/diagnoses.js`, `js/results.js`: the score out of 100, the diagnoses and their other names, and the results screen; each case sets its own `rubric` and `dx`
 - `js/chat.js`: everyday, odd and silly questions; who each patient is lives in `person` in the case file
 - `js/record.js`, `js/history-log.js`: the History Log, which writes down only what the patient has said
 
-After changing a case, run `node tools/test-questions.mjs`, `node tools/test-short-questions.mjs`, `node tools/test-record.mjs` and `node tools/test-chat.mjs`. If you change what a patient says, update its rows in `record` too, or the History Log will miss it.
+After changing a case, run `node tools/test-questions.mjs`, `node tools/test-short-questions.mjs`, `node tools/test-record.mjs`, `node tools/test-chat.mjs` and `node tools/test-score.mjs`. If you change what a patient says, update its rows in `record` too, or the History Log will miss it.

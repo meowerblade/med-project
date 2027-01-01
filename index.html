@@ -37,6 +37,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #sheet ul{list-style:none;margin:0;padding:0}#sheet li{padding:6px 0 6px 30px;position:relative;border-top:1px solid #e5dacb}#sheet li b{position:absolute;left:4px}
 #sheet li.no{color:#6d5a4b}#sheet li.key{color:#9c1f39;font-weight:700}#sheet li small{display:block;font-size:15px;font-weight:500;color:#4a392c}#sheet li.got b{color:#1d5575}
 #sheet details{margin-top:18px}#sheet summary{cursor:pointer;font-weight:700;min-height:44px;line-height:44px}#sheet dt{font-weight:700;margin-top:10px}#sheet dd{margin:0}
+#sheet h3{font-size:17px;margin:18px 0 6px}#sheet ul.cols li{break-inside:avoid}#sheet .bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0;max-width:720px}#sheet .bar span{flex:0 1 270px}#sheet .bar progress{flex:1;min-width:140px;height:12px;accent-color:#1d5575}#sheet .bar strong{min-width:52px;text-align:right}
+#sheet .dx{max-width:640px}#sheet .dx label{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:2px 12px;margin:0 0 10px;font-weight:700}#sheet .dx input{min-width:0;min-height:48px;padding:0 14px;font:500 17px Figtree,system-ui,sans-serif;border:2px solid #8b705c;border-radius:8px;background:#fff;color:#241811}#sheet .dx input:focus{outline:3px solid #ee5f78;outline-offset:1px}#sheet .dx small{grid-column:2;font-size:14px;font-weight:500;color:#1d5575}#sheet .dx .warn{color:#9c1f39}#sheet .versus dd{max-width:70ch}#sheet button:disabled{background:#b9a894;color:#2a1d14}
 #sheet .row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}#sheet button.alt{background:#e5dacb;color:#2a1d14}
 .talk #dot,.talk #name,.talk #act,.talk #hang,.talk #stick,.talk #hint{display:none!important}
 /* The History Log: the same blue as the computer on the desk. */
@@ -49,6 +51,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #log .entry{padding:1px 5px;border-left:3px solid transparent}#log .entry.new{border-color:#ee5f78;background:#fdeaed}#log .sign{display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap}#log .pos{background:#9c1f39;color:#fff}#log .neg{background:#dbe8f0;color:#174560}#log .unsure{background:#ffe2a3;color:#5e3d00}
 /* On narrower screens the panel sits just above the chat, below his face. --chat is set in visit.js. */
 @media (max-width:1000px){#card{top:auto;left:12px;right:12px;bottom:calc(var(--chat,0px) + 10px);width:auto;max-width:760px;margin:auto;max-height:max(120px,calc(100vh - var(--chat,0px) - 84px))}}
+@media (max-width:520px){#sheet .dx label{grid-template-columns:1fr}#sheet .dx small{grid-column:1}}
 @media (max-width:760px){#facts{width:100%}#visit button,#voice{padding:0 12px}#hang,#hint,#log{top:120px}}
 @media (max-height:560px){#log{top:10px;bottom:10px;z-index:1}}
 [hidden]{display:none!important}
