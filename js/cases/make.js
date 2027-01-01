@@ -13,6 +13,7 @@
 //   lesson, check (what a doctor should still confirm), src (links)
 import { tidy } from '../interview.js';
 import { jargon } from './chest-pain.js';
+import { vitalsOf } from './vitals.js';
 import { LIB, DIFF, MANNERS } from './library.js';
 
 const DULL = new Set('a an and are as at be but by for from had has have he her him his i in is it its me my no not of on or she so that the their them then there they this to up was we were when with would you your just like all about yes do does did any been if can too very'.split(' '));
@@ -96,7 +97,7 @@ export function makeCase(c) {
     id: c.id,
     sheet: { name: c.name, short: they ? `${c.teller.title || 'Mr.'} ${who.at(-1)}` : `${title} ${last}`, age: c.age, sex: c.age < 16 ? (he ? 'boy' : 'girl') : he ? 'man' : 'woman', reason: c.reason, called: list, ...(they && !c.teller.alone && { scene: `${first} is sitting across from you, with ${who.join(' ')} standing beside ${he ? 'him' : 'her'}.` }), voice: they ? c.teller.sex || 'm' : c.sex,
       personal: [['Full name', full], ['Age', `${c.age}`], ['Sex', he ? 'Male' : 'Female'], ['Occupation', c.job], ...(c.age > 15 ? [['Marital status', c.home]] : []), ...(they ? [['Speaking with', `${c.teller.name}, ${c.teller.rel}`]] : [])],
-      vitals: [['Vital signs', 'Not taken yet']],
+      vitals: vitalsOf(c.id),
       task: `${they ? `You are speaking with ${c.teller.name}, ${c.teller.rel}. ` : ''}Take a full history. There is no time limit. Submit your differential diagnosis whenever you are ready.` },
     person: { manner: c.manner || 'friendly', about: c.about || 'An ordinary person who answers in short everyday sentences.', life, unknown: L.unknown ? [L.unknown] : undefined, body: they ? (he ? 'his' : 'her') : 'my', late: true, ...(parts.length && { own: new RegExp(`\\b(${parts.join('|')})\\b`) }) },
     jargon: Object.fromEntries(Object.entries(jargon).filter(([w]) => !(c.knows || []).includes(w))),

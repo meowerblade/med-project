@@ -30,6 +30,7 @@ Outside Claude, the patient answers from the written script and uses your comput
   - `cardiology/`: the short cases. Each holds only what is special about that patient, and `check` names what a doctor should still confirm
   - `library.js`: the questions every patient understands, and what tells the diagnoses apart
   - `make.js`: turns a short case into a full one; the format is described at the top
+  - `vitals.js`: the vital signs of every patient. A new patient does not load without them
   - `index.js`: the list of patients. Add a new file of cases here
 - `tools/`: question tests, and the page that makes the patients' models
 - `models/`: the original hand models and the licences, which must stay with the game
